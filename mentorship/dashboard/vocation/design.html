@@ -357,7 +357,7 @@
         const item = actionItems.find(i => i.id === sel.dataset.itemStatus);
         const { error } = await dbClient.schema('mentorship').from('vocation_action_plan_items')
           .update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', item.id);
-        if (error) { console.warn('Update item status failed:', error); return; }
+        if (error) { vocationActionFailed(error); return; }
         item.status = sel.value;
         renderSection(planType);
       });
@@ -378,7 +378,7 @@
         sort_order: itemsFor(planType).length,
       };
       const { data, error } = await dbClient.schema('mentorship').from('vocation_action_plan_items').insert(payload).select().single();
-      if (error) { console.warn('Add plan item failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       actionItems.push(data);
       await markStageInProgress(dbClient, currentUser.id, 'design');
       renderSection(planType);
@@ -501,6 +501,7 @@
         dbClient.schema('mentorship').from('vocation_action_plan_items').select('*').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload').eq('student_id', user.id).eq('section_key', 'design.ten_year_life'),
       ]);
+      if (vocationLoadFailed([progressRes, planRes, itemsRes, reflectionsRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       if (planRes.data) {
@@ -537,6 +538,7 @@
       updateGate();
     } catch (e) {
       console.warn('Design page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>

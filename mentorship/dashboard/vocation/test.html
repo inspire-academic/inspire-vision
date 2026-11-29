@@ -245,7 +245,7 @@
   async function logEvidence(sectionKey, title, evidenceType) {
     const { error } = await dbClient.schema('mentorship').from('vocation_evidence_items')
       .insert({ student_id: currentUser.id, stage: 'test', section_key: sectionKey, title, evidence_type: evidenceType });
-    if (error) console.warn('Log evidence failed:', error);
+    if (error) vocationActionFailed(error);
   }
 
   // ── Conversations ───────────────────────────────────────────
@@ -288,7 +288,7 @@
         changed_my_thinking: container.querySelector('#convChanged').value.trim() || null,
       };
       const { data, error } = await dbClient.schema('mentorship').from('vocation_conversations').insert(payload).select().single();
-      if (error) { console.warn('Add conversation failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       conversations.push(data);
       await logEvidence('test.conversations', `Conversation: ${person_role}`, 'conversation');
       await markStageInProgress(dbClient, currentUser.id, 'test');
@@ -346,7 +346,7 @@
         interest_change: container.querySelector('#expInterestChange').value || null,
       };
       const { data, error } = await dbClient.schema('mentorship').from('vocation_workplace_exposures').insert(payload).select().single();
-      if (error) { console.warn('Add exposure failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       exposures.push(data);
       await logEvidence('test.exposures', `${(exposure_type || 'Exposure').replace(/_/g, ' ')}${organisation_type ? ': ' + organisation_type : ''}`, 'workplace_exposure');
       await markStageInProgress(dbClient, currentUser.id, 'test');
@@ -399,7 +399,7 @@
         completed_at: status === 'complete' ? new Date().toISOString() : null,
       };
       const { data, error } = await dbClient.schema('mentorship').from('vocation_experiments').insert(payload).select().single();
-      if (error) { console.warn('Add experiment failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       experiments.push(data);
       await logEvidence('test.experiments', hypothesis.slice(0, 80), 'experiment');
       await markStageInProgress(dbClient, currentUser.id, 'test');
@@ -536,6 +536,7 @@
         dbClient.schema('mentorship').from('vocation_workplace_exposures').select('*').eq('student_id', user.id).order('created_at', { ascending: false }),
         dbClient.schema('mentorship').from('vocation_experiments').select('*').eq('student_id', user.id).order('created_at', { ascending: false }),
       ]);
+      if (vocationLoadFailed([progressRes, convRes, expRes, expmtRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       conversations = convRes.data || [];
@@ -556,6 +557,7 @@
       renderFlow();
     } catch (e) {
       console.warn('Test page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>

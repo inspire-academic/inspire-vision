@@ -282,7 +282,7 @@
         const newStatus = h.status === 'active' ? 'discarded' : 'active';
         const { error } = await dbClient.schema('mentorship').from('vocation_pathway_hypotheses')
           .update({ status: newStatus, updated_at: new Date().toISOString() }).eq('id', h.id);
-        if (error) { console.warn('Toggle hypothesis failed:', error); return; }
+        if (error) { vocationActionFailed(error); return; }
         h.status = newStatus;
         renderHypotheses();
         updateGate();
@@ -302,7 +302,7 @@
       what_would_change_my_mind,
     };
     const { data, error } = await dbClient.schema('mentorship').from('vocation_pathway_hypotheses').insert(payload).select().single();
-    if (error) { console.warn('Add hypothesis failed:', error); return; }
+    if (error) { vocationActionFailed(error); return; }
     hypotheses.push(data);
     ['hypLabel', 'hypCategory', 'hypWhy', 'hypConcerns', 'hypChangeMind'].forEach(id => { $(id).value = ''; });
     await markStageInProgress(dbClient, currentUser.id, 'discern');
@@ -369,6 +369,7 @@
         dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload').eq('student_id', user.id).eq('section_key', 'discern.calling'),
         dbClient.schema('mentorship').from('vocation_working_statement').select('statement').eq('student_id', user.id).maybeSingle(),
       ]);
+      if (vocationLoadFailed([progressRes, hypRes, reflectionsRes, statementRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       hypotheses = hypRes.data || [];
@@ -390,6 +391,7 @@
       updateGate();
     } catch (e) {
       console.warn('Discern page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>
