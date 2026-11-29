@@ -133,7 +133,7 @@
           <div class="hero-headline" style="font-size:clamp(28px,3.6vw,44px)">Vocation &amp;<br><span class="gold">Life Pathways</span></div>
           <p class="hero-tagline">Discover your gifts. Discern your direction. Design a life worth building.</p>
           <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center">
-            <a class="hero-btn" id="continueBtn" href="/mentorship/dashboard/vocation/discover.html">
+            <a class="hero-btn" id="continueBtn" href="/mentorship/dashboard/vocation/start.html">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
               Start Your Journey
             </a>
@@ -310,8 +310,10 @@
         const st = (progressByStage[s.key] || {}).status || 'not_started';
         return !DONE_FOR_MENTEE.includes(st);
       }) || stages[0];
-      $('continueBtn').href = nextStage.href;
       const hasAnyProgress = Object.keys(progressByStage).length > 0;
+      // First visit (no progress rows at all): go through the Start Your
+      // Journey welcome before Discover, instead of straight into section 1.
+      $('continueBtn').href = hasAnyProgress ? nextStage.href : '/mentorship/dashboard/vocation/start.html';
       $('continueBtn').lastChild.textContent = hasAnyProgress ? ' Continue Where You Left Off' : ' Start Your Journey';
 
       // Topbar progress readout: percent of stages the mentee has finished
