@@ -311,14 +311,16 @@
   });
 
   const saveCallingDebounced = debounceAutosave(async (payload) => {
-    await saveReflection(dbClient, currentUser.id, 'discern.calling', payload);
+    const { error } = await saveReflection(dbClient, currentUser.id, 'discern.calling', payload);
+    if (error) return { error }; // debounceAutosave shows it and retries
     await markStageInProgress(dbClient, currentUser.id, 'discern');
   }, 700);
   $('callingReflection')?.addEventListener('input', (e) => saveCallingDebounced({ text: e.target.value }));
 
   const saveStatementDebounced = debounceAutosave(async (statement) => {
-    await dbClient.schema('mentorship').from('vocation_working_statement')
+    const { error } = await dbClient.schema('mentorship').from('vocation_working_statement')
       .upsert({ student_id: currentUser.id, statement, updated_at: new Date().toISOString() }, { onConflict: 'student_id' });
+    if (error) return { error };
     await markStageInProgress(dbClient, currentUser.id, 'discern');
   }, 700);
   $('workingStatement')?.addEventListener('input', (e) => saveStatementDebounced(e.target.value));

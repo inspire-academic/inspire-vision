@@ -283,7 +283,7 @@
   const QUICK_EVIDENCE_ITEMS = ['Evidence notebook', 'Career profile shortlist', 'Test-stage field notes', 'Falsifiable hypotheses', 'Working statement of vocation', 'Action plan'];
 
   const savePrepDebounced = debounceAutosave(async () => {
-    await dbClient.schema('mentorship').from('vocation_presentation_prep')
+    const { error } = await dbClient.schema('mentorship').from('vocation_presentation_prep')
       .upsert({
         student_id: currentUser.id,
         talking_points: prep.talking_points,
@@ -292,6 +292,7 @@
         included_report_sections: prep.included_report_sections,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'student_id' });
+    if (error) return { error }; // debounceAutosave shows it and retries
     await markStageInProgress(dbClient, currentUser.id, 'present');
     updateGate();
   }, 500);
