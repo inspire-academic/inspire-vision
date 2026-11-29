@@ -275,13 +275,13 @@
     if (existing && existing.reaction === value) {
       // Toggling the same reaction off — remove it.
       const { error } = await dbClient.schema('mentorship').from('vocation_career_reactions').delete().eq('id', existing.id);
-      if (error) { console.warn('Remove reaction failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       delete reactionsByProfile[profileId];
     } else {
       const { data, error } = await dbClient.schema('mentorship').from('vocation_career_reactions')
         .upsert({ student_id: currentUser.id, career_profile_id: profileId, reaction: value, notes: existing?.notes || null, updated_at: new Date().toISOString() }, { onConflict: 'student_id,career_profile_id' })
         .select().single();
-      if (error) { console.warn('Set reaction failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       reactionsByProfile[profileId] = data;
     }
     await markStageInProgress(dbClient, currentUser.id, 'explore');
@@ -424,6 +424,7 @@
         dbClient.schema('mentorship').from('vocation_career_profiles').select('*'),
         dbClient.schema('mentorship').from('vocation_career_reactions').select('*').eq('student_id', user.id),
       ]);
+      if (vocationLoadFailed([progressRes, familiesRes, profilesRes, reactionsRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       families = familiesRes.data || [];
@@ -445,6 +446,7 @@
       $('topbarNext').textContent = nextStage.label;
     } catch (e) {
       console.warn('Explore page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>

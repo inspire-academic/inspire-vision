@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Start Your Journey | Vocation & Life Pathways | Inspire Mentorship</title>
+  <meta name="description" content="Begin Vocation & Life Pathways — a gentle start to Stage 1, Discover.">
+  <meta name="theme-color" content="#161310">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/mentorship/css/mentorship.css">
+  <style>
+    .voc-start-title { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin-bottom: 8px; }
+    .voc-start-lede { font-size: 16px; color: var(--mentorship-gold); line-height: 1.5; margin: 0; max-width: 640px; }
+    .voc-start-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 4px 0 18px; }
+    .voc-start-card { display: block; text-decoration: none; color: inherit; border-left: 4px solid var(--mentorship-gold); padding: 22px 22px 20px; transition: transform .15s, border-color .15s; }
+    .voc-start-card:hover { transform: translateY(-2px); }
+    .voc-start-num { font-family: 'Fraunces', serif; font-size: 13px; font-weight: 800; color: var(--mentorship-gold); letter-spacing: .08em; margin-bottom: 6px; }
+    .voc-start-card h2 { font-size: 18px; font-weight: 800; color: var(--text, #F5F1EA); margin: 0 0 8px; line-height: 1.3; }
+    .voc-start-card p { font-size: 14px; color: var(--text-muted, rgba(245,241,234,.72)); line-height: 1.55; margin: 0 0 12px; }
+    .voc-start-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .voc-start-card li { font-size: 13px; color: var(--text-soft, rgba(245,241,234,.6)); padding-left: 16px; position: relative; }
+    .voc-start-card li::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--mentorship-gold); }
+    .voc-start-expect { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 20px 22px; margin-bottom: 18px; }
+    .voc-start-expect-item { display: flex; gap: 12px; align-items: flex-start; }
+    .voc-start-expect-item svg { flex-shrink: 0; width: 22px; height: 22px; color: var(--mentorship-gold); margin-top: 1px; }
+    .voc-start-expect-item strong { display: block; font-size: 14px; color: var(--text, #F5F1EA); margin-bottom: 3px; }
+    .voc-start-expect-item span { display: block; font-size: 12.5px; color: var(--text-soft, rgba(245,241,234,.6)); line-height: 1.5; }
+    .voc-start-banner { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; border-radius: 20px; padding: 36px 36px; margin-bottom: 28px;
+      background: linear-gradient(135deg, rgba(184,92,26,.22), rgba(184,92,26,.05)); border: 1px solid rgba(184,92,26,.3); }
+    .voc-start-banner h2 { font-family: 'Fraunces', serif; font-size: clamp(22px, 2.8vw, 32px); font-weight: 700; color: var(--text, #F5F1EA); margin: 0 0 8px; line-height: 1.2; }
+    .voc-start-banner p { font-size: 16px; color: var(--mentorship-gold); margin: 0; }
+    .voc-start-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .voc-start-secondary { font-size: 13px; font-weight: 700; color: var(--text-muted, rgba(245,241,234,.75)); text-decoration: none; }
+    .voc-start-secondary:hover { color: var(--mentorship-gold); }
+    @media (max-width: 1100px) { .voc-start-expect { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 860px) { .voc-start-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .voc-start-expect { grid-template-columns: 1fr; } .voc-start-banner { padding: 28px 22px; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar-brand" href="https://www.inspirevision.org" title="Go to Inspire Vision">
+      <div class="brand-shield">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.35C16.5 21.15 20 16.25 20 11V5L12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-text-top">Inspire</div>
+        <div class="brand-text-sub">Mentorship</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">My Growth</div>
+      <a class="nav-item" href="/mentorship/dashboard/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5l9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="/mentorship/journey.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M9 18h9"/></svg>
+        My Journey
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/goals.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Goals & Plan
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/growth-compass.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Growth Compass
+      </a>
+      <a class="nav-item active" href="/mentorship/dashboard/vocation/index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>
+        Vocation & Life Pathways <span class="badge badge-muted" style="margin-left:6px;font-size:9px">NEW</span>
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/pathways.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+        Growth Pathways
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/check-in.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Check-Ins
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/journal.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Journal
+      </a>
+      <a class="nav-item" href="/mentorship/resources.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>
+        Resources
+      </a>
+    </nav>
+
+    <div class="sidebar-cta">
+      <div class="sidebar-cta-bg"></div>
+      <div class="sidebar-cta-content">
+        <div class="sidebar-cta-eyebrow">You were made for more.</div>
+        <div class="sidebar-cta-title">We walk with you.<br>You become who<br>God created.</div>
+        <div class="sidebar-cta-sig">Inspire.</div>
+      </div>
+    </div>
+  </aside>
+  <!-- ══ MAIN ═════════════════════════════════════════════════ -->
+  <main class="main">
+    <header class="topbar">
+      <button class="topbar-menu" id="topbarMenu" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <div class="topbar-welcome">
+        <div class="topbar-greeting" id="topbarGreeting">Welcome back 👋</div>
+        <div class="topbar-sub">Your future is taking shape, one step at a time.</div>
+      </div>
+      <div class="topbar-progress-inline" id="topbarProgress">
+        <div>
+          <div class="topbar-progress-pct"><span id="topbarPct">0</span>% <span>complete</span></div>
+          <div class="topbar-progress-bar"><div class="topbar-progress-fill" id="topbarProgressFill" style="width:0%"></div></div>
+        </div>
+        <div class="topbar-progress-next">Next up<strong id="topbarNext">—</strong></div>
+      </div>
+      <div class="topbar-dropdown-wrap">
+        <button class="topbar-bell" id="notifBell" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" style="display:none"></span>
+        </button>
+        <div class="topbar-dropdown" id="notifDropdown">
+          <div class="topbar-dropdown-title">Notifications</div>
+          <div class="topbar-dropdown-empty">You're all caught up — no new notifications yet.</div>
+        </div>
+      </div>
+      <button class="topbar-theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <div class="topbar-dropdown-wrap">
+        <button class="topbar-avatar" id="topbarAvatar" aria-label="Account menu">·</button>
+        <div class="topbar-dropdown" id="profileDropdown">
+          <div class="topbar-dropdown-title" id="profileDropdownName">Account</div>
+          <button class="topbar-dropdown-item" id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!--
+        Start Your Journey (UI reference pack mockup 01) — the first-visit
+        welcome into Stage 1. Purely introductory: it reads progress for the
+        topbar but never writes anything, so opening it doesn't count as
+        "starting" Discover (index.html routes first-timers here precisely
+        because they have no progress rows yet).
+      -->
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Stage 1 · Discover</div>
+          <h1 class="page-title voc-start-title">Start Your Journey</h1>
+          <p class="voc-start-lede">You do not need your whole life figured out. Start by learning to read yourself well.</p>
+        </div>
+      </div>
+
+      <div id="stepperWrap" class="vocation-stage-stepper"></div>
+
+      <div class="voc-start-grid">
+        <a class="card voc-start-card" href="/mentorship/dashboard/vocation/discover.html">
+          <div class="voc-start-num">01</div>
+          <h2>What makes me come alive?</h2>
+          <p>Notice the subjects, problems and activities that naturally draw your attention.</p>
+          <ul><li>Rate what energises you</li><li>Spot the themes</li></ul>
+        </a>
+        <a class="card voc-start-card" href="/mentorship/dashboard/vocation/discover.html">
+          <div class="voc-start-num">02</div>
+          <h2>Strengths &amp; evidence</h2>
+          <p>Separate what you think you are good at from what your life already gives evidence for.</p>
+          <ul><li>Pick possible strengths</li><li>Add real evidence</li><li>Ask what others see in you</li></ul>
+        </a>
+        <a class="card voc-start-card" href="/mentorship/dashboard/vocation/discover.html">
+          <div class="voc-start-num">03</div>
+          <h2>Values, work style &amp; character</h2>
+          <p>Explore the environments, responsibilities and priorities that matter to you.</p>
+          <ul><li>Rank your values</li><li>Your ideal way of working</li><li>The hard things worth enduring</li><li>Who you want to become</li></ul>
+        </a>
+      </div>
+
+      <div class="card voc-start-expect">
+        <div class="voc-start-expect-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+          <div><strong>Take your time</strong><span>Seven short sections. Do it in one go or a bit at a time.</span></div>
+        </div>
+        <div class="voc-start-expect-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          <div><strong>Everything saves as you go</strong><span>Watch for “All changes saved ✓” in the corner. Come back any time.</span></div>
+        </div>
+        <div class="voc-start-expect-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <div><strong>No wrong answers</strong><span>Answer as much or as little as feels right, from real experience.</span></div>
+        </div>
+        <div class="voc-start-expect-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 10 0v2"/><circle cx="17" cy="9" r="2.5"/><path d="M15 21v-1.5a4 4 0 0 1 7 0V21"/></svg>
+          <div><strong>Your mentor walks with you</strong><span>When you’re done, click “Mark Discover Ready for Review” and talk it through together.</span></div>
+        </div>
+      </div>
+
+      <section class="voc-start-banner">
+        <div>
+          <h2>Your future deserves more than guesswork.</h2>
+          <p>Clarity grows as you pay attention, test, learn and act.</p>
+        </div>
+        <div class="voc-start-actions">
+          <a class="hero-btn" id="beginBtn" href="/mentorship/dashboard/vocation/discover.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            <span id="beginBtnLabel">Begin Discover</span>
+          </a>
+          <a class="voc-start-secondary" href="/mentorship/dashboard/vocation/index.html">See the whole 7-stage journey →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const sidebarEl = document.getElementById('sidebar');
+  const backdropEl = document.getElementById('sidebarBackdrop');
+  function closeDrawer() { sidebarEl?.classList.remove('mobile-open'); backdropEl?.classList.remove('show'); }
+  function openDrawer()  { sidebarEl?.classList.add('mobile-open'); backdropEl?.classList.add('show'); }
+  document.getElementById('topbarMenu')?.addEventListener('click', () => {
+    sidebarEl?.classList.contains('mobile-open') ? closeDrawer() : openDrawer();
+  });
+  backdropEl?.addEventListener('click', closeDrawer);
+  document.querySelectorAll('.nav-item').forEach(item => { item.addEventListener('click', closeDrawer); });
+
+  const notifDropdown = document.getElementById('notifDropdown');
+  const profileDropdown = document.getElementById('profileDropdown');
+  document.getElementById('notifBell')?.addEventListener('click', (e) => {
+    e.stopPropagation(); notifDropdown?.classList.toggle('show'); profileDropdown?.classList.remove('show');
+  });
+  document.getElementById('topbarAvatar')?.addEventListener('click', (e) => {
+    e.stopPropagation(); profileDropdown?.classList.toggle('show'); notifDropdown?.classList.remove('show');
+  });
+  document.addEventListener('click', () => { notifDropdown?.classList.remove('show'); profileDropdown?.classList.remove('show'); });
+  document.getElementById('signOutBtn')?.addEventListener('click', async () => {
+    try { const db = await getDB(); await db.auth.signOut(); } catch (e) { console.warn('Sign out failed:', e); }
+    window.location.href = 'https://www.inspirevision.org';
+  });
+</script>
+
+<script>
+  (function () {
+    const html = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('iv-theme');
+    if (saved) html.setAttribute('data-theme', saved);
+    btn?.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('iv-theme', next);
+    });
+  })();
+</script>
+
+<script src="/assets/supabase.js"></script>
+<script src="/mentorship/js/vocation-stage.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+
+  (async () => {
+    try {
+      const dbClient = await getDB();
+      const { data: { user } } = await dbClient.auth.getUser();
+      if (!user) { window.location.href = '/mentorship/login.html'; return; }
+
+      const firstWord = s => (s || '').trim().split(/\s+/)[0] || '';
+      const firstName = firstWord(user.user_metadata?.full_name) || firstWord(user.user_metadata?.name) || 'Friend';
+      $('topbarGreeting').textContent = `Welcome, ${firstName} 👋`;
+      $('profileDropdownName').textContent = firstName;
+      const avatarEl = $('topbarAvatar');
+      const avatarUrl = user.user_metadata?.avatar_url;
+      if (avatarUrl) { avatarEl.style.backgroundImage = `url('${avatarUrl}')`; avatarEl.style.backgroundSize = 'cover'; avatarEl.textContent = ''; }
+      else avatarEl.textContent = firstName[0]?.toUpperCase() || '?';
+
+      // Read-only: this page must not create progress rows (see the comment
+      // at the top of .content). A failed read just leaves the defaults.
+      const { data, error } = await dbClient.schema('mentorship').from('vocation_stage_progress')
+        .select('stage, status').eq('student_id', user.id);
+      if (error) { console.warn('Start page progress read failed:', error); }
+      const progressByStage = Object.fromEntries((data || []).map(r => [r.stage, r]));
+
+      renderStageStepper($('stepperWrap'), progressByStage, 'discover');
+
+      const stages = window.VOCATION_STAGES;
+      const DONE_FOR_MENTEE = ['ready_for_review', 'mentor_reviewed', 'complete'];
+      const doneCount = stages.filter(s => DONE_FOR_MENTEE.includes((progressByStage[s.key] || {}).status)).length;
+      const nextStage = stages.find(s => !DONE_FOR_MENTEE.includes((progressByStage[s.key] || {}).status || 'not_started')) || stages[0];
+      $('topbarPct').textContent = Math.round((doneCount / stages.length) * 100);
+      $('topbarProgressFill').style.width = `${Math.round((doneCount / stages.length) * 100)}%`;
+      $('topbarNext').textContent = nextStage.label;
+
+      // Someone who has already begun Discover lands back where they were.
+      const discoverStatus = (progressByStage.discover || {}).status || 'not_started';
+      if (discoverStatus === 'in_progress') $('beginBtnLabel').textContent = 'Continue Discover';
+      else if (DONE_FOR_MENTEE.includes(discoverStatus)) {
+        $('beginBtn').href = nextStage.href;
+        $('beginBtnLabel').textContent = `Continue to ${nextStage.label}`;
+      }
+    } catch (e) {
+      console.warn('Start page init failed:', e);
+    }
+  })();
+</script>
+</body>
+</html>

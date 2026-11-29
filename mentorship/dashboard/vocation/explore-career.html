@@ -223,13 +223,13 @@
   async function setReaction(value) {
     if (reactionRow && reactionRow.reaction === value) {
       const { error } = await dbClient.schema('mentorship').from('vocation_career_reactions').delete().eq('id', reactionRow.id);
-      if (error) { console.warn('Remove reaction failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       reactionRow = null;
     } else {
       const { data, error } = await dbClient.schema('mentorship').from('vocation_career_reactions')
         .upsert({ student_id: currentUser.id, career_profile_id: profile.id, reaction: value, notes: reactionRow?.notes || null, updated_at: new Date().toISOString() }, { onConflict: 'student_id,career_profile_id' })
         .select().single();
-      if (error) { console.warn('Set reaction failed:', error); return; }
+      if (error) { vocationActionFailed(error); return; }
       reactionRow = data;
     }
     await markStageInProgress(dbClient, currentUser.id, 'explore');
@@ -338,12 +338,16 @@
         dbClient.schema('mentorship').from('vocation_career_families').select('*').eq('id', profile.family_id).maybeSingle(),
         dbClient.schema('mentorship').from('vocation_career_reactions').select('*').eq('student_id', user.id).eq('career_profile_id', profile.id).maybeSingle(),
       ]);
+      // A failed reaction load would show "no reaction yet" and let a new
+      // reaction upsert notes: null over the mentee's saved notes.
+      if (vocationLoadFailed([familyRes, reactionRes])) return;
       family = familyRes.data;
       reactionRow = reactionRes.data;
 
       renderProfile();
     } catch (e) {
       console.warn('Career profile page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>

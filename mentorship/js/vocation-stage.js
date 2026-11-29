@@ -84,7 +84,13 @@ window.markStageInProgress = async function markStageInProgress(dbClient, studen
 };
 
 // markStageReadyForReview(dbClient, studentId, stage)
+// Saves every pending edit first (2026-11-29): a stage must never be sent
+// to the mentor while its last answers are still in flight or failing.
 window.markStageReadyForReview = async function markStageReadyForReview(dbClient, studentId, stage) {
+  if (window.flushVocationAutosaves && !(await window.flushVocationAutosaves())) {
+    window.vocationToast?.('Some of your answers haven’t saved yet, so this stage wasn’t sent to your mentor. Check your connection and try again. Nothing has been lost.');
+    return { error: { message: 'Unsaved changes — not marked ready' } };
+  }
   const now = new Date().toISOString();
   const { error } = await dbClient.schema('mentorship').from('vocation_stage_progress')
     .update({ status: 'ready_for_review', marked_ready_at: now, updated_at: now })
@@ -138,6 +144,16 @@ function vocationSaveStatusEl() {
   return el;
 }
 
+// An expired/invalid session can't be fixed by retrying, so it gets its
+// own message telling the mentee to sign in again in another tab (which
+// refreshes the shared session) while keeping this page and its unsaved
+// answers open; the retry loop then succeeds on its own.
+function vocationIsAuthError(err) {
+  if (!err) return false;
+  const text = `${err.code || ''} ${err.message || ''} ${err.status || ''}`;
+  return /PGRST30[13]|JWT|jwt|401|not authenticated|Auth session missing/i.test(text);
+}
+
 let vocationSavedHideTimer = null;
 function refreshVocationSaveStatus() {
   const savers = window.__vocationAutosavers;
@@ -145,7 +161,11 @@ function refreshVocationSaveStatus() {
   const busy = savers.some(s => s.state === 'pending' || s.state === 'saving');
   const el = vocationSaveStatusEl();
   clearTimeout(vocationSavedHideTimer);
-  if (failed) {
+  el.style.pointerEvents = 'none';
+  if (failed &&savers.some(s => s.state === 'failed' && vocationIsAuthError(s.lastError))) {
+    el.innerHTML = 'Not saved — your sign-in has expired. <a href="/mentorship/login.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;pointer-events:auto">Sign in again in a new tab</a>, then come back here. Keep this page open.';
+    el.style.borderColor = '#f87171'; el.style.color = '#fca5a5'; el.style.opacity = '1'; el.style.pointerEvents = 'auto';
+  } else if (failed) {
     el.textContent = 'Not saved yet — check your connection. Retrying…';
     el.style.borderColor = '#f87171'; el.style.color = '#fca5a5'; el.style.opacity = '1';
   } else if (busy) {
@@ -182,6 +202,7 @@ window.debounceAutosave = function debounceAutosave(fn, ms = 800) {
       s.state = 'pending';
     } else if (error) {
       console.warn('Autosave failed, will retry:', error);
+      s.lastError = error;
       s.state = 'failed';
       s.failedArgs = args;
       clearTimeout(s.retryTimer);
@@ -255,6 +276,65 @@ if (!window.__vocationFlushListenersAdded) {
     e.returnValue = '';
   });
 }
+
+// vocationToast(text) — a visible, dismissing message for one-off actions
+// (+Add buttons, toggles, reactions) whose failure used to go only to
+// console.warn, leaving the mentee thinking it had worked.
+window.vocationToast = function vocationToast(text) {
+  let el = document.getElementById('vocToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'vocToast';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:1001;max-width:min(560px,calc(100vw - 32px));'
+      + 'padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.3);'
+      + 'background:var(--card-bg, #221d18);color:#fca5a5;border:1px solid #f87171;transition:opacity .3s;';
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.style.opacity = '1';
+  clearTimeout(el._hide);
+  el._hide = setTimeout(() => { el.style.opacity = '0'; }, 9000);
+};
+
+// vocationActionFailed(error) — standard handling for a failed one-off
+// write. What the mentee typed is never cleared on failure (every caller
+// returns before resetting its inputs), so the message can promise that.
+window.vocationActionFailed = function vocationActionFailed(error) {
+  console.warn('Vocation action failed:', error);
+  window.vocationToast(vocationIsAuthError(error)
+    ? 'That didn’t save — your sign-in has expired. Sign in again in a new tab, then try again here. What you typed is still on this page.'
+    : 'That didn’t save — check your connection and try again. What you typed is still on this page.');
+};
+
+// vocationLoadFailed(results) — call right after a page's initial
+// Promise.all of Supabase queries. If ANY failed, pause the page instead
+// of rendering empty forms: on pages that upsert whole records (Design's
+// pathway plan, Discern's statement, Present's prep), a single edit on top
+// of an empty, failed load would overwrite the mentee's real saved work.
+// Returns true if the page should stop initialising.
+window.vocationLoadFailed = function vocationLoadFailed(results) {
+  const failed = (results || []).find(r => r && r.error);
+  if (!failed) return false;
+  console.warn('Vocation page load failed:', failed.error);
+  window.vocationPauseForLoadFailure();
+  return true;
+};
+
+window.vocationPauseForLoadFailure = function vocationPauseForLoadFailure() {
+  const content = document.querySelector('main.main .content') || document.body;
+  content.querySelectorAll('input, textarea, select, button').forEach(el => { el.disabled = true; });
+  if (document.getElementById('vocLoadFailure')) return;
+  const banner = document.createElement('div');
+  banner.id = 'vocLoadFailure';
+  banner.setAttribute('role', 'alert');
+  banner.style.cssText = 'margin:0 0 20px;padding:16px 18px;border-radius:14px;border:1px solid #f87171;background:rgba(248,113,113,.08);'
+    + 'color:var(--text, #F5F1EA);font-size:14px;line-height:1.6;';
+  banner.innerHTML = '<strong style="color:#fca5a5">We couldn’t load your saved work just now.</strong> '
+    + 'Editing is paused so nothing you’ve already saved gets overwritten. Check your connection and '
+    + '<a href="" onclick="location.reload(); return false;" style="color:inherit; text-decoration:underline">reload the page</a>.';
+  content.prepend(banner);
+};
 
 // saveReflection(dbClient, studentId, sectionKey, payload) — upsert into
 // vocation_reflections, the shared autosave table backing most Discover

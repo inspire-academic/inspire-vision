@@ -36,6 +36,7 @@ const privatePages = [
   '/mentorship/dashboard/vocation/discern.html',
   '/mentorship/dashboard/vocation/design.html',
   '/mentorship/dashboard/vocation/present.html',
+  '/mentorship/dashboard/vocation/start.html',
   '/mentorship/dashboard/vocation/review.html',
   '/mentorship/dashboard/vocation/report.html',
   '/mentorship/mentor-portal/vocation-mentees.html',

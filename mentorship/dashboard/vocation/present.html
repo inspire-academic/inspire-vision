@@ -412,6 +412,7 @@
         dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_presentation_prep').select('*').eq('student_id', user.id).maybeSingle(),
       ]);
+      if (vocationLoadFailed([progressRes, prepRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       if (prepRes.data) {
@@ -436,6 +437,7 @@
       updateGate();
     } catch (e) {
       console.warn('Present page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>

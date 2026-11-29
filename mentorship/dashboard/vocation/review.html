@@ -275,6 +275,14 @@
       dbClient.schema('mentorship').from('vocation_working_statement').select('statement').eq('student_id', currentUser.id).maybeSingle(),
       dbClient.schema('mentorship').from('vocation_pathway_hypotheses').select('*').eq('student_id', currentUser.id).eq('status', 'active'),
     ]);
+    // Review rows are permanent snapshots (no UPDATE/DELETE policy), so a
+    // failed read here would freeze an empty snapshot forever. Stop instead.
+    if (statementRes.error || hypRes.error) {
+      btn.disabled = false; btn.textContent = 'Save This Review';
+      vocationActionFailed(statementRes.error || hypRes.error);
+      $('reviewSaveNote').textContent = 'Couldn’t save — check your connection and try again. Your reflection is still here.';
+      return;
+    }
 
     const payload = {
       student_id: currentUser.id,
@@ -328,6 +336,7 @@
         dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_reviews').select('*').eq('student_id', user.id).order('review_date', { ascending: false }),
       ]);
+      if (vocationLoadFailed([progressRes, reviewsRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       reviews = reviewsRes.data || [];
@@ -345,6 +354,7 @@
       updateGate();
     } catch (e) {
       console.warn('Review page init failed:', e);
+      vocationPauseForLoadFailure();
     }
   })();
 </script>
