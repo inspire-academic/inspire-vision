@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspire Mentorship | Vocation &amp; Life Pathways</title>
+  <meta name="description" content="A guided, mentor-supported journey that helps young people discover their gifts, explore real futures, and build an evidence-based plan for life — one step at a time.">
+  <meta name="theme-color" content="#161310">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/mentorship/css/mentorship.css">
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50e9f3f9548a4ce3bb5af6208dd5899d"}'></script>
+  <!--
+    Public gateway for Vocation & Life Pathways (UI reference pack mockup
+    00). Built from the reference concept but in the Mentorship public-page
+    style (pg-* classes, warm charcoal + var(--mentorship-gold)), not the
+    mockup's light/navy palette -- see CLAUDE.md "DESIGN-SYSTEM COLOUR".
+    The mockup's hero photo is replaced with a drawn compass/framework
+    visual: assets/images/mentorship/hero/ is still empty and we don't use
+    stock photos of people we don't know as if they were participants.
+    Not auth-gated. The only Supabase call is an optional session check
+    that swaps the hero CTAs for signed-in users.
+  -->
+  <style>
+    .vlp-hero { max-width: 1080px; margin: 0 auto; padding: 56px 24px 32px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+    .vlp-hero h1 { font-family: 'Fraunces', serif; font-size: clamp(2.2rem, 4.6vw, 3.3rem); font-weight: 700; line-height: 1.08; margin-bottom: 16px; }
+    .vlp-tagline { font-family: 'Fraunces', serif; font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: var(--mentorship-gold); line-height: 1.45; margin-bottom: 18px; }
+    .vlp-hero-copy p { color: rgba(245,241,234,.72); font-size: 16px; line-height: 1.7; max-width: 560px; margin-bottom: 28px; }
+    .vlp-hero .pg-hero-btns { justify-content: flex-start; }
+    .vlp-hero-note { margin-top: 14px; font-size: 13px; color: rgba(245,241,234,.5); }
+    .vlp-hero-note a { color: var(--mentorship-gold); }
+
+    .vlp-visual { position: relative; aspect-ratio: 1 / 1; max-width: 400px; width: 100%; justify-self: center; }
+    .vlp-visual svg { width: 100%; height: 100%; display: block; }
+
+    .vlp-wide { max-width: 1080px; margin: 0 auto; padding: 40px 24px; }
+    .vlp-label { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: rgba(245,241,234,.7); margin-bottom: 20px; }
+    .vlp-label svg { width: 15px; height: 15px; color: var(--mentorship-gold); }
+
+    .vlp-stages { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; counter-reset: vlp; }
+    .vlp-stage { position: relative; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 26px 14px 18px; text-align: center; }
+    .vlp-stage-num { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: var(--mentorship-gold); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .vlp-stage svg { width: 28px; height: 28px; color: var(--mentorship-gold); stroke-width: 1.5; margin-bottom: 10px; }
+    .vlp-stage h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .vlp-stage p { font-size: 12px; color: rgba(245,241,234,.6); line-height: 1.45; }
+
+    .vlp-grid { display: grid; grid-template-columns: repeat(3, 1fr) 1.05fr; gap: 16px; align-items: stretch; }
+    .vlp-card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 24px 22px; }
+    .vlp-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .vlp-card-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: rgba(184,92,26,.18); color: var(--mentorship-gold); display: flex; align-items: center; justify-content: center; }
+    .vlp-card-icon svg { width: 20px; height: 20px; stroke-width: 1.7; }
+    .vlp-card h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; }
+    .vlp-checks { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .vlp-checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: rgba(245,241,234,.82); line-height: 1.45; }
+    .vlp-checks svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; color: var(--mentorship-gold); stroke-width: 2.4; }
+
+    .vlp-framework { text-align: center; background: rgba(184,92,26,.06); border-color: rgba(184,92,26,.25); }
+    .vlp-framework-title { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; color: rgba(245,241,234,.7); margin-bottom: 8px; }
+    .vlp-framework svg { width: 100%; max-width: 200px; margin: 0 auto; display: block; }
+    .vlp-framework-formula { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--mentorship-gold); margin-top: 6px; }
+
+    .vlp-quote { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: linear-gradient(135deg, rgba(184,92,26,.16), rgba(184,92,26,.04)); border: 1px solid rgba(184,92,26,.25); border-radius: 20px; padding: 36px 36px; }
+    .vlp-quote blockquote { font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; color: #fff; }
+    .vlp-quote blockquote::before { content: '\201C'; display: block; font-size: 3rem; line-height: .8; color: var(--mentorship-gold); }
+    .vlp-quote p { font-size: 15px; color: rgba(245,241,234,.75); line-height: 1.7; }
+    .vlp-quote p + p { margin-top: 12px; }
+
+    .vlp-trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .vlp-trust-item { display: flex; gap: 14px; align-items: flex-start; }
+    .vlp-trust-item .vlp-card-icon { width: 44px; height: 44px; }
+    .vlp-trust-item h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .vlp-trust-item p { font-size: 13px; color: rgba(245,241,234,.62); line-height: 1.55; }
+
+    @media (max-width: 960px) {
+      .vlp-hero { grid-template-columns: 1fr; gap: 24px; text-align: center; padding-top: 40px; }
+      .vlp-hero-copy p { margin-left: auto; margin-right: auto; }
+      .vlp-hero .pg-hero-btns { justify-content: center; }
+      .vlp-visual { max-width: 280px; order: -1; }
+      .vlp-stages { grid-template-columns: repeat(4, 1fr); row-gap: 24px; }
+      .vlp-grid { grid-template-columns: 1fr 1fr; }
+      .vlp-quote { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .vlp-stages { grid-template-columns: repeat(2, 1fr); }
+      .vlp-grid, .vlp-trust { grid-template-columns: 1fr; }
+      .vlp-quote { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body class="public-page-body">
+
+  <!-- One shared line-icon sprite, used throughout the page -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+      <symbol id="i-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="13" rx="1"/><path d="M12 16v4M8 21h8M6 8h5M6 11h8"/></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+      <symbol id="i-nodes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.5 7.5l-4 9M13.5 7.5l4 9M8 19h8"/></symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 10 0v2"/><circle cx="17" cy="9" r="2.5"/><path d="M15 21v-1.5a4 4 0 0 1 7 0V21"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="pg-header">
+    <a href="/mentorship/index.html" class="pg-brand">INSPIRE <span>MENTORSHIP</span></a>
+    <div class="pg-header-right">
+      <a href="/mentorship/login.html" class="pg-signin-btn" id="headerSignIn">Sign In</a>
+      <a href="https://www.inspirevision.org" class="pg-back">← Inspire Vision</a>
+    </div>
+  </div>
+
+  <main>
+    <section class="vlp-hero">
+      <div class="vlp-hero-copy">
+        <div class="pg-eyebrow">Mentorship &amp; Formation™</div>
+        <h1>Vocation &amp; Life Pathways</h1>
+        <div class="vlp-tagline">Discover your gifts. Discern your direction. Design a life worth building.</div>
+        <p>This is your space to understand who you are, explore what's possible, test what matters, and build a real pathway for the future. No pressure. Just clarity, purpose, and progress, one step at a time.</p>
+        <div class="pg-hero-btns" id="heroBtns">
+          <a href="/mentorship/join.html" class="pg-btn pg-btn-primary" id="ctaPrimary">Start Your Journey →</a>
+          <a href="/mentorship/login.html" class="pg-btn pg-btn-outline" id="ctaSecondary">Continue Where I Left Off</a>
+        </div>
+        <div class="vlp-hero-note" id="heroNote">Vocation &amp; Life Pathways is part of Inspire Mentorship. <a href="/mentorship/index.html">New here? See how mentoring works.</a></div>
+      </div>
+
+      <div class="vlp-visual" aria-hidden="true">
+        <!-- Compass rose: the seven stages as points on a dial -->
+        <svg viewBox="0 0 400 400" fill="none">
+          <circle cx="200" cy="200" r="186" stroke="rgba(184,92,26,.35)" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="150" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="96" stroke="rgba(184,92,26,.25)" stroke-width="1" stroke-dasharray="3 6"/>
+          <g stroke="rgba(255,255,255,.12)" stroke-width="1">
+            <line x1="200" y1="14" x2="200" y2="386"/><line x1="14" y1="200" x2="386" y2="200"/>
+            <line x1="68" y1="68" x2="332" y2="332"/><line x1="332" y1="68" x2="68" y2="332"/>
+          </g>
+          <path d="M200 40 L222 200 L200 360 L178 200 Z" fill="rgba(184,92,26,.22)" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/>
+          <path d="M40 200 L200 182 L360 200 L200 218 Z" fill="rgba(255,255,255,.05)" stroke="rgba(245,241,234,.35)" stroke-width="1"/>
+          <path d="M200 40 L222 200 L178 200 Z" fill="var(--mentorship-gold, #D97706)" opacity=".85"/>
+          <circle cx="200" cy="200" r="10" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="2"/>
+          <g fill="var(--mentorship-gold, #D97706)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" text-anchor="middle">
+            <!-- 7 stage markers evenly around the r=150 ring, starting at top -->
+            <circle cx="200" cy="50" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="200" y="55">1</text>
+            <circle cx="317.3" cy="106.5" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="317.3" y="111.5">2</text>
+            <circle cx="346.2" cy="233.4" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="346.2" y="238.4">3</text>
+            <circle cx="265.1" cy="335.1" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="265.1" y="340.1">4</text>
+            <circle cx="134.9" cy="335.1" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="134.9" y="340.1">5</text>
+            <circle cx="53.8" cy="233.4" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="53.8" y="238.4">6</text>
+            <circle cx="82.7" cy="106.5" r="13" fill="#161310" stroke="var(--mentorship-gold, #D97706)" stroke-width="1.5"/><text x="82.7" y="111.5">7</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="vlp-wide" aria-labelledby="stagesLabel">
+      <div class="vlp-label" id="stagesLabel"><svg><use href="#i-flag"/></svg> Your 7-stage journey</div>
+      <ol class="vlp-stages">
+        <li class="vlp-stage"><span class="vlp-stage-num">1</span><svg><use href="#i-compass"/></svg><h3>Discover</h3><p>Understand who you are</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">2</span><svg><use href="#i-search"/></svg><h3>Explore</h3><p>Explore fields and futures</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">3</span><svg><use href="#i-flask"/></svg><h3>Test</h3><p>Try, experience, and validate</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">4</span><svg><use href="#i-scale"/></svg><h3>Discern</h3><p>Clarify what fits you</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">5</span><svg><use href="#i-pencil"/></svg><h3>Design</h3><p>Build your pathway plan</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">6</span><svg><use href="#i-present"/></svg><h3>Present</h3><p>Share your plan with confidence</p></li>
+        <li class="vlp-stage"><span class="vlp-stage-num">7</span><svg><use href="#i-review"/></svg><h3>Review</h3><p>Reflect, adapt, and grow</p></li>
+      </ol>
+    </section>
+
+    <section class="vlp-wide" style="padding-top:8px">
+      <div class="vlp-grid">
+        <div class="vlp-card">
+          <div class="vlp-card-head"><div class="vlp-card-icon"><svg><use href="#i-bulb"/></svg></div><h3>What you'll uncover</h3></div>
+          <ul class="vlp-checks">
+            <li><svg><use href="#i-check"/></svg>Your strengths</li>
+            <li><svg><use href="#i-check"/></svg>Your interests</li>
+            <li><svg><use href="#i-check"/></svg>Your values</li>
+            <li><svg><use href="#i-check"/></svg>How you like to work</li>
+          </ul>
+        </div>
+        <div class="vlp-card">
+          <div class="vlp-card-head"><div class="vlp-card-icon"><svg><use href="#i-nodes"/></svg></div><h3>How it works</h3></div>
+          <ul class="vlp-checks">
+            <li><svg><use href="#i-check"/></svg>Guided reflection</li>
+            <li><svg><use href="#i-check"/></svg>Career exploration</li>
+            <li><svg><use href="#i-check"/></svg>Real-world experiences</li>
+            <li><svg><use href="#i-check"/></svg>Mentor feedback</li>
+          </ul>
+        </div>
+        <div class="vlp-card">
+          <div class="vlp-card-head"><div class="vlp-card-icon"><svg><use href="#i-cube"/></svg></div><h3>What you'll build</h3></div>
+          <ul class="vlp-checks">
+            <li><svg><use href="#i-check"/></svg>A personal vocation statement</li>
+            <li><svg><use href="#i-check"/></svg>A pathway plan, with a back-up</li>
+            <li><svg><use href="#i-check"/></svg>A report you can share with your parents</li>
+          </ul>
+        </div>
+        <div class="vlp-card vlp-framework">
+          <div class="vlp-framework-title">Our framework</div>
+          <svg viewBox="0 0 200 200" role="img" aria-label="Four overlapping circles: Love, Ability, Service and Viability, meeting in the centre">
+            <g stroke="rgba(245,241,234,.45)" stroke-width="1.2" fill="rgba(184,92,26,.07)">
+              <circle cx="72" cy="72" r="50"/><circle cx="128" cy="72" r="50"/>
+              <circle cx="72" cy="128" r="50"/><circle cx="128" cy="128" r="50"/>
+            </g>
+            <path d="M100 82 L106 100 L100 118 L94 100 Z M82 100 L100 94 L118 100 L100 106 Z" fill="var(--mentorship-gold, #D97706)"/>
+            <g fill="#F5F1EA" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing=".06em">
+              <text x="60" y="58">LOVE</text><text x="140" y="58">ABILITY</text>
+              <text x="60" y="150">SERVICE</text><text x="140" y="150">VIABILITY</text>
+            </g>
+          </svg>
+          <div class="vlp-framework-formula">LOVE × ABILITY × SERVICE × VIABILITY</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vlp-wide">
+      <div class="vlp-quote">
+        <blockquote>Your future deserves more than guesswork.</blockquote>
+        <div>
+          <p>We'll never tell you "you should become X." Every direction you explore is treated as a hypothesis to test with real conversations, real experiences and honest reflection, alongside a mentor who knows you.</p>
+          <p>You finish with a plan you can explain and defend, a back-up route, and the confidence to change course if what you learn points somewhere new.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="vlp-wide">
+      <div class="vlp-trust">
+        <div class="vlp-trust-item">
+          <div class="vlp-card-icon"><svg><use href="#i-shield"/></svg></div>
+          <div><h3>A 7-stage guided journey</h3><p>A clear path from self-discovery to a plan, at your own pace. Your work saves as you go.</p></div>
+        </div>
+        <div class="vlp-trust-item">
+          <div class="vlp-card-icon"><svg><use href="#i-book"/></svg></div>
+          <div><h3>Evidence-based</h3><p>Built on what you actually find out: the conversations you have, the things you try, and what you learn from them.</p></div>
+        </div>
+        <div class="vlp-trust-item">
+          <div class="vlp-card-icon"><svg><use href="#i-people"/></svg></div>
+          <div><h3>Mentor-supported</h3><p>You're not alone. Your Inspire mentor reviews each stage with you and walks with you every step.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-section" style="padding-top:16px">
+      <div class="pg-parent-banner">
+        <p>Parent or guardian? At the end of the journey you'll receive <strong>a clear report on your child's plan</strong> through a private link. Their mentor's private notes always stay private.</p>
+        <a href="/mentorship/parents.html" class="pg-btn pg-btn-outline">For Parents &amp; Guardians →</a>
+      </div>
+    </section>
+
+    <section class="pg-cta" id="finalCta">
+      <h2>Clarity today. Confidence tomorrow.</h2>
+      <p>Vocation &amp; Life Pathways is open to every Inspire mentee. Join Inspire Mentorship to begin.</p>
+      <a href="/mentorship/join.html" class="pg-btn pg-btn-primary" id="ctaFinal">Start Your Journey →</a>
+    </section>
+  </main>
+
+  <div class="pg-footer">Inspire Mentorship™ · part of Inspire Vision</div>
+
+  <script src="/assets/supabase.js"></script>
+  <script>
+    // Signed-in visitors skip signup and go straight into the module.
+    // Purely progressive: if Supabase fails to load, the anonymous CTAs
+    // (join / sign in) are already correct and stay in place.
+    (async () => {
+      try {
+        const db = await getDB();
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) return;
+        const dash = '/mentorship/dashboard/vocation/index.html';
+        const primary = document.getElementById('ctaPrimary');
+        primary.href = dash;
+        primary.innerHTML = 'Open My Journey →';
+        // Both hero buttons would now go to the same place; keep one.
+        document.getElementById('ctaSecondary').style.display = 'none';
+        document.getElementById('ctaFinal').href = dash;
+        document.getElementById('ctaFinal').innerHTML = 'Open My Journey →';
+        document.querySelector('#finalCta p').textContent = 'Pick up where you left off. Everything you have written is saved.';
+        document.getElementById('heroNote').style.display = 'none';
+        const signIn = document.getElementById('headerSignIn');
+        // login.html already sends a signed-in user to the right home for
+        // their role (mentee / mentor / admin), so reuse it.
+        signIn.textContent = 'My Dashboard';
+      } catch (e) { /* stay anonymous */ }
+    })();
+  </script>
+</body>
+</html>

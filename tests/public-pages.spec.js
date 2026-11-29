@@ -23,6 +23,7 @@ test.describe('Mentorship public pages — must not be the coming-soon stub', ()
     { path: '/mentorship/index.html', mustContain: 'Become a Mentee' },
     { path: '/mentorship/parents.html', mustContain: 'Enroll Your Child' },
     { path: '/mentorship/philosophy.html', mustContain: 'Whole-Person Growth' },
+    { path: '/mentorship/vocation-life-pathways.html', mustContain: 'Your 7-stage journey' },
   ];
 
   for (const { path, mustContain } of pages) {
