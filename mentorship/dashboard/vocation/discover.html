@@ -317,14 +317,36 @@
   // `reflections[sectionKey] = payload` ~700ms later, by which point nothing
   // re-rendered to pick it up. Confirmed live: clicks appeared to do nothing
   // until the page was reloaded, even though the value did save correctly.
+  // showInlineError(afterEl, text) — a visible message right under a
+  // button, instead of failing silently into the console.
+  function showInlineError(afterEl, text) {
+    if (!afterEl) return;
+    let el = afterEl.nextElementSibling;
+    if (!el || !el.classList.contains('voc-inline-error')) {
+      el = document.createElement('div');
+      el.className = 'voc-save-note voc-inline-error';
+      el.setAttribute('role', 'alert');
+      el.style.color = '#f87171';
+      afterEl.insertAdjacentElement('afterend', el);
+    }
+    el.textContent = text;
+  }
+
   function getPayload(key, factory) {
     if (!reflections[key]) reflections[key] = factory();
     return reflections[key];
   }
 
-  const saveReflectionDebounced = debounceAutosave(async (sectionKey, payload) => {
+  // Keyed per section (2026-11-29): this used to be ONE debouncer shared by
+  // all seven sections, and a debouncer only remembers its last call. So an
+  // edit in one section followed within 700ms by an edit in the next (e.g.
+  // the last rating dot, Continue, first chip) silently replaced the first
+  // section's pending save, and someone answering briskly could reach the
+  // end with almost nothing stored. A mentee reported exactly that.
+  const saveReflectionDebounced = debounceAutosaveByKey(async (sectionKey, payload) => {
     reflections[sectionKey] = payload;
-    await saveReflection(dbClient, currentUser.id, sectionKey, payload);
+    const { error } = await saveReflection(dbClient, currentUser.id, sectionKey, payload);
+    if (error) return { error }; // debounceAutosave shows it and retries
     savedSectionKeys.add(sectionKey);
     await markStageInProgress(dbClient, currentUser.id, 'discover');
     updateGate();
@@ -389,7 +411,13 @@
         const area = chip.dataset.strengthChip;
         const idx = payload.selected.indexOf(area);
         if (idx === -1) payload.selected.push(area); else payload.selected.splice(idx, 1);
+        // Re-rendering rebuilds the evidence inputs too; keep anything
+        // typed there but not yet added.
+        const typedTitle = container.querySelector('#evTitle')?.value || '';
+        const typedType = container.querySelector('#evType')?.value || '';
         renderSection('discover.strengths');
+        $('evTitle').value = typedTitle;
+        $('evType').value = typedType;
         saveReflectionDebounced('discover.strengths', payload);
       });
     });
@@ -399,7 +427,11 @@
       const { data, error } = await dbClient.schema('mentorship').from('vocation_evidence_items')
         .insert({ student_id: currentUser.id, stage: 'discover', section_key: 'discover.strengths', title, evidence_type })
         .select().single();
-      if (error) { console.warn('Add evidence failed:', error); return; }
+      if (error) {
+        console.warn('Add evidence failed:', error);
+        showInlineError(container.querySelector('#addEvidenceBtn'), 'Couldn’t add that just now — check your connection and try again. What you typed is still here.');
+        return;
+      }
       evidenceItems.push(data);
       await markStageInProgress(dbClient, currentUser.id, 'discover');
       renderSection('discover.strengths');
@@ -436,7 +468,11 @@
       const { data, error } = await dbClient.schema('mentorship').from('vocation_external_nominees')
         .insert({ student_id: currentUser.id, name, relationship, mentee_summary: mentee_summary || null })
         .select().single();
-      if (error) { console.warn('Add nominee failed:', error); return; }
+      if (error) {
+        console.warn('Add nominee failed:', error);
+        showInlineError(container.querySelector('#addNomineeBtn'), 'Couldn’t add that just now — check your connection and try again. What you typed is still here.');
+        return;
+      }
       nominees.push(data);
       // Nominees count toward "discover.nominees" completion via reflections marker
       await saveReflection(dbClient, currentUser.id, 'discover.nominees', { count: nominees.length });
@@ -715,6 +751,15 @@
     // right to them, not made to feel stuck by a checklist.
     const btn = $('flowNextBtn');
     btn.disabled = true; btn.textContent = 'Saving…';
+    // Make sure every answer is actually stored before telling the mentor
+    // it's ready — otherwise the last few edits could still be in flight.
+    const allSaved = await flushVocationAutosaves();
+    if (!allSaved) {
+      $('gateHint').textContent = 'Some of your answers haven’t saved yet — check your connection, then try again. Don’t close this page; nothing has been lost.';
+      $('gateHint').style.display = 'block';
+      btn.textContent = 'Try Again'; btn.disabled = false;
+      return;
+    }
     const { error } = await markStageReadyForReview(dbClient, currentUser.id, 'discover');
     if (error) { console.warn('Mark ready failed:', error); btn.textContent = 'Try Again'; btn.disabled = false; return; }
     progressByStage.discover = { status: 'ready_for_review' };
@@ -746,6 +791,16 @@
         dbClient.schema('mentorship').from('vocation_external_nominees').select('*').eq('student_id', user.id),
       ]);
 
+      // If saved answers couldn't be loaded, do NOT show an empty, editable
+      // questionnaire: the first click would autosave a near-empty payload
+      // over the mentee's real saved answers for that section.
+      const loadError = progressRes.error || reflectionsRes.error || evidenceRes.error || nomineesRes.error;
+      if (loadError) {
+        console.warn('Discover load failed:', loadError);
+        showLoadFailure();
+        return;
+      }
+
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       reflections = Object.fromEntries((reflectionsRes.data || []).map(r => [r.section_key, r.payload]));
       savedSectionKeys = new Set((reflectionsRes.data || []).map(r => r.section_key));
@@ -769,8 +824,19 @@
       renderFlow();
     } catch (e) {
       console.warn('Discover page init failed:', e);
+      showLoadFailure();
     }
   })();
+
+  function showLoadFailure() {
+    $('flowBody').innerHTML = `
+      <div class="voc-save-note" role="alert" style="color:#f87171; font-size:14px; line-height:1.6">
+        We couldn’t load your saved answers just now, so we’ve paused the questionnaire to keep them safe.
+        Please check your connection and <a href="" onclick="location.reload(); return false;" style="color:inherit; text-decoration:underline">reload the page</a>.
+      </div>`;
+    $('flowNextBtn').disabled = true;
+    $('flowBackBtn').disabled = true;
+  }
 </script>
 </body>
 </html>

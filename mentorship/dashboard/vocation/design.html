@@ -287,13 +287,14 @@
 
   // ── Preferred / Alternative pathway autosave ────────────────
   const savePathwayDebounced = debounceAutosave(async () => {
-    await dbClient.schema('mentorship').from('vocation_pathway_plan')
+    const { error } = await dbClient.schema('mentorship').from('vocation_pathway_plan')
       .upsert({
         student_id: currentUser.id,
         preferred_pathway: pathwayPlan.preferred_pathway,
         alternative_pathway: pathwayPlan.alternative_pathway,
         updated_at: new Date().toISOString(),
       }, { onConflict: 'student_id' });
+    if (error) return { error }; // debounceAutosave shows it and retries
     await markStageInProgress(dbClient, currentUser.id, 'design');
     updateGate();
   }, 700);
@@ -447,7 +448,8 @@
 
   // ── 10-Year Life Conversation ────────────────────────────────
   const saveTenYearDebounced = debounceAutosave(async (payload) => {
-    await saveReflection(dbClient, currentUser.id, 'design.ten_year_life', payload);
+    const { error } = await saveReflection(dbClient, currentUser.id, 'design.ten_year_life', payload);
+    if (error) return { error };
     await markStageInProgress(dbClient, currentUser.id, 'design');
   }, 700);
   $('tenYearReflection')?.addEventListener('input', (e) => saveTenYearDebounced({ text: e.target.value }));

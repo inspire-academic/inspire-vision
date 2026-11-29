@@ -217,7 +217,7 @@
     if (!reactionRow) return;
     const { error } = await dbClient.schema('mentorship').from('vocation_career_reactions')
       .update({ notes, updated_at: new Date().toISOString() }).eq('id', reactionRow.id);
-    if (error) console.warn('Save notes failed:', error);
+    if (error) return { error }; // debounceAutosave shows it and retries
   }, 700);
 
   async function setReaction(value) {

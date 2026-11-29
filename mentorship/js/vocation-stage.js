@@ -105,36 +105,155 @@ window.markStageReadyForReview = async function markStageReadyForReview(dbClient
 // (immediately, not after the full delay) the moment the tab is hidden
 // or the page starts unloading — this can't guarantee the request
 // completes, but it gives it a real head start instead of none.
-window.__vocationAutosaveFlushers = window.__vocationAutosaveFlushers || [];
+//
+// 2026-11-29 — hardened after a mentee reported losing a whole Discover
+// questionnaire. Saves used to be fire-and-forget: a failed write (dropped
+// connection, expired session) only reached console.warn, so the page
+// looked fine while nothing was stored. Now:
+//   * fn may return { error } (or throw); a failed save is retried every
+//     few seconds until it succeeds or is superseded by a newer edit;
+//   * saves from the same debouncer run one at a time, in order, so an
+//     older payload can never land after a newer one;
+//   * a small status pill shows "Saving… / All changes saved / Not
+//     saved — retrying" so a failure is visible, not silent;
+//   * leaving the page with anything unsaved triggers the browser's
+//     "Leave site?" prompt (and flushes immediately) instead of losing it.
+// Use debounceAutosaveByKey() when one save function handles several
+// independent records (e.g. one row per section): a single debouncer
+// only remembers its LAST call, so sharing one across records drops
+// every earlier record's pending save.
+window.__vocationAutosavers = window.__vocationAutosavers || [];
+
+function vocationSaveStatusEl() {
+  let el = document.getElementById('vocSaveStatus');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'vocSaveStatus';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:1000;padding:8px 14px;border-radius:999px;'
+    + 'font-size:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;opacity:0;pointer-events:none;'
+    + 'background:var(--card-bg, #221d18);color:var(--text, #F5F1EA);border:1px solid var(--border, rgba(255,255,255,.12));';
+  document.body.appendChild(el);
+  return el;
+}
+
+let vocationSavedHideTimer = null;
+function refreshVocationSaveStatus() {
+  const savers = window.__vocationAutosavers;
+  const failed = savers.some(s => s.state === 'failed');
+  const busy = savers.some(s => s.state === 'pending' || s.state === 'saving');
+  const el = vocationSaveStatusEl();
+  clearTimeout(vocationSavedHideTimer);
+  if (failed) {
+    el.textContent = 'Not saved yet — check your connection. Retrying…';
+    el.style.borderColor = '#f87171'; el.style.color = '#fca5a5'; el.style.opacity = '1';
+  } else if (busy) {
+    el.textContent = 'Saving…';
+    el.style.borderColor = ''; el.style.color = ''; el.style.opacity = '1';
+  } else {
+    el.textContent = 'All changes saved ✓';
+    el.style.borderColor = ''; el.style.color = '';
+    vocationSavedHideTimer = setTimeout(() => { el.style.opacity = '0'; }, 2500);
+  }
+}
+
+// True while any edit on this page is not yet confirmed saved.
+window.vocationHasUnsavedChanges = function vocationHasUnsavedChanges() {
+  return window.__vocationAutosavers.some(s => s.state !== 'idle');
+};
 
 window.debounceAutosave = function debounceAutosave(fn, ms = 800) {
-  let timer = null;
-  let pendingArgs = null;
-  const runNow = () => {
-    if (timer === null) return;
-    clearTimeout(timer);
-    timer = null;
-    const args = pendingArgs;
-    pendingArgs = null;
-    fn(...args);
+  const s = { timer: null, pendingArgs: null, failedArgs: null, retryTimer: null, state: 'idle', chain: Promise.resolve() };
+
+  const attempt = async (args) => {
+    s.state = 'saving';
+    refreshVocationSaveStatus();
+    let error = null;
+    try {
+      const res = await fn(...args);
+      error = res && res.error ? res.error : null;
+    } catch (e) {
+      error = e;
+    }
+    if (s.timer !== null) {
+      // A newer edit arrived while this one was saving; its own run will
+      // carry the latest state, so this result no longer matters.
+      s.state = 'pending';
+    } else if (error) {
+      console.warn('Autosave failed, will retry:', error);
+      s.state = 'failed';
+      s.failedArgs = args;
+      clearTimeout(s.retryTimer);
+      s.retryTimer = setTimeout(() => { if (s.state === 'failed') s.runNow(); }, 4000);
+    } else {
+      s.state = 'idle';
+      s.failedArgs = null;
+    }
+    refreshVocationSaveStatus();
   };
-  window.__vocationAutosaveFlushers.push(runNow);
+
+  // runNow() — fire the pending (or failed) save immediately. Returns a
+  // promise that resolves once every queued save has finished.
+  s.runNow = () => {
+    let args = null;
+    if (s.timer !== null) {
+      clearTimeout(s.timer);
+      s.timer = null;
+      args = s.pendingArgs;
+      s.pendingArgs = null;
+    } else if (s.state === 'failed') {
+      clearTimeout(s.retryTimer);
+      args = s.failedArgs;
+    }
+    if (args) s.chain = s.chain.then(() => attempt(args));
+    return s.chain;
+  };
+
+  window.__vocationAutosavers.push(s);
   return (...args) => {
-    pendingArgs = args;
-    clearTimeout(timer);
-    timer = setTimeout(runNow, ms);
+    s.pendingArgs = args;
+    clearTimeout(s.retryTimer);
+    if (s.state !== 'saving') s.state = 'pending';
+    clearTimeout(s.timer);
+    s.timer = setTimeout(s.runNow, ms);
+    refreshVocationSaveStatus();
   };
+};
+
+// debounceAutosaveByKey(fn, ms) — like debounceAutosave, but keeps a
+// separate debounce per first argument. Call as saver(key, ...rest);
+// fn receives (key, ...rest).
+window.debounceAutosaveByKey = function debounceAutosaveByKey(fn, ms = 800) {
+  const byKey = new Map();
+  return (key, ...rest) => {
+    if (!byKey.has(key)) byKey.set(key, window.debounceAutosave((...a) => fn(key, ...a), ms));
+    byKey.get(key)(...rest);
+  };
+};
+
+// flushVocationAutosaves() — save everything pending right now and wait
+// for it. Resolves true if everything is saved, false if anything failed.
+window.flushVocationAutosaves = async function flushVocationAutosaves() {
+  await Promise.all(window.__vocationAutosavers.map(s => s.runNow()));
+  return !window.vocationHasUnsavedChanges();
 };
 
 if (!window.__vocationFlushListenersAdded) {
   window.__vocationFlushListenersAdded = true;
   const flushAllPendingAutosaves = () => {
-    window.__vocationAutosaveFlushers.forEach((run) => { try { run(); } catch (e) { console.warn('Autosave flush failed:', e); } });
+    window.__vocationAutosavers.forEach((s) => { try { s.runNow(); } catch (e) { console.warn('Autosave flush failed:', e); } });
   };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushAllPendingAutosaves();
   });
   window.addEventListener('pagehide', flushAllPendingAutosaves);
+  window.addEventListener('beforeunload', (e) => {
+    if (!window.vocationHasUnsavedChanges()) return;
+    flushAllPendingAutosaves();
+    e.preventDefault();
+    e.returnValue = '';
+  });
 }
 
 // saveReflection(dbClient, studentId, sectionKey, payload) — upsert into
