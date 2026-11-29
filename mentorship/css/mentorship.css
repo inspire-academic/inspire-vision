@@ -680,7 +680,17 @@ body.auth-body {
     .topbar-dropdown-item:hover { background: var(--card-bg2) }
 
     /* ── CONTENT ─────────────────────────────────────────────── */
-    .content { flex: 1; padding: 0 0 32px }
+    /* Side padding added 2026-11-29: every sub-page (Goals, Journal, the
+       Vocation stages, mentor portal...) previously ran flush to the
+       sidebar and the window edge, because this rule was written for the
+       dashboard's full-bleed hero. Pages that open with a full-width hero
+       opt back out with .content-bleed and pad their own sections. */
+    .content { flex: 1; padding: 24px 28px 32px; min-width: 0 }
+    .content.content-bleed { padding: 0 0 32px }
+    @media (max-width: 640px) {
+      .content { padding: 18px 16px 28px }
+      .content.content-bleed { padding: 0 0 28px }
+    }
 
     /* ── HERO ────────────────────────────────────────────────── */
     .hero {
