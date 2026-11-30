@@ -121,3 +121,9 @@ test.describe('mentor sign-up page triggers the email', () => {
     });
   }
 });
+
+test('both mentor emails are signed with full name and title', () => {
+  const { buildApprovalEmail: a } = require('../netlify/functions/admin-mentors');
+  const { buildApplicationEmail: b } = require('../netlify/functions/notify-mentor-application');
+  for (const e of [a({ fullName: 'X' }), b({ fullName: 'X' })]) expect(e.html).toContain('Eric Appiah<br>Founder &amp; Executive Director');
+});

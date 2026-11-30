@@ -43,7 +43,7 @@ function buildApprovalEmail({ fullName }) {
         p('The last step before we pair you with a mentee is your safeguarding check. Could you send me your DBS certificate number or details of your DBS check, or let me know if you don’t have one yet and we’ll arrange it? Just reply to this email.'),
         p(`Once that’s recorded, I’ll match you with a mentee and you’ll see them in your Mentor Portal:<br>${link(portal)}`),
         p('Thank you again for giving your time. I’m really glad to have you with us.'),
-        p('Eric'),
+        p('Eric Appiah<br>Founder &amp; Executive Director'),
       ].join('\n'),
     }),
   };
