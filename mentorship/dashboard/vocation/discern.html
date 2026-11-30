@@ -318,8 +318,8 @@
   $('callingReflection')?.addEventListener('input', (e) => saveCallingDebounced({ text: e.target.value }));
 
   const saveStatementDebounced = debounceAutosave(async (statement) => {
-    const { error } = await dbClient.schema('mentorship').from('vocation_working_statement')
-      .upsert({ student_id: currentUser.id, statement, updated_at: new Date().toISOString() }, { onConflict: 'student_id' });
+    const { error } = await vocationGuardedSave(dbClient, 'vocation_working_statement', 'statement',
+      { student_id: currentUser.id }, { statement }, 'student_id');
     if (error) return { error };
     await markStageInProgress(dbClient, currentUser.id, 'discern');
   }, 700);
@@ -366,13 +366,16 @@
       const [progressRes, hypRes, reflectionsRes, statementRes] = await Promise.all([
         dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_pathway_hypotheses').select('*').eq('student_id', user.id).order('created_at'),
-        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload').eq('student_id', user.id).eq('section_key', 'discern.calling'),
-        dbClient.schema('mentorship').from('vocation_working_statement').select('statement').eq('student_id', user.id).maybeSingle(),
+        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload, updated_at').eq('student_id', user.id).eq('section_key', 'discern.calling'),
+        dbClient.schema('mentorship').from('vocation_working_statement').select('statement, updated_at').eq('student_id', user.id).maybeSingle(),
       ]);
       if (vocationLoadFailed([progressRes, hypRes, reflectionsRes, statementRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       hypotheses = hypRes.data || [];
+      // Versions this tab loaded — guards against a stale tab overwriting (vocation-stage.js).
+      vocationTrackReflections(reflectionsRes.data, ['discern.calling']);
+      vocationTrackVersion('vocation_working_statement', 'statement', statementRes.data?.updated_at);
 
       const callingPayload = (reflectionsRes.data || [])[0]?.payload;
       if (callingPayload?.text && !$('callingReflection').value) $('callingReflection').value = callingPayload.text;

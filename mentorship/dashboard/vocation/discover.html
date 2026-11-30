@@ -747,7 +747,7 @@
 
       const [progressRes, reflectionsRes, evidenceRes, nomineesRes] = await Promise.all([
         dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status').eq('student_id', user.id),
-        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload').eq('student_id', user.id),
+        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload, updated_at').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_evidence_items').select('*').eq('student_id', user.id).eq('stage', 'discover'),
         dbClient.schema('mentorship').from('vocation_external_nominees').select('*').eq('student_id', user.id),
       ]);
@@ -765,6 +765,9 @@
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
       reflections = Object.fromEntries((reflectionsRes.data || []).map(r => [r.section_key, r.payload]));
       savedSectionKeys = new Set((reflectionsRes.data || []).map(r => r.section_key));
+      // Remember which version of each section this tab loaded, so a stale
+      // tab can never save over newer answers (vocation-stage.js).
+      vocationTrackReflections(reflectionsRes.data, SECTIONS.map(s => s.key));
       evidenceItems = evidenceRes.data || [];
       nominees = nomineesRes.data || [];
 
