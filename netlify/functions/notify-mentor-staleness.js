@@ -18,6 +18,7 @@
 // here means "nothing needs you," not "we forgot you."
 const { Resend } = require('resend');
 const { getAdminClient } = require('./_lib/adminAuth');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 async function listAllUsers(admin) {
   const users = [];
@@ -111,7 +112,8 @@ exports.handler = async () => {
 
       try {
         const { error } = await resend.emails.send({
-          from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+          from: MENTORSHIP_FROM,
+          reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
           to: mentor.email,
           subject: `${mentees.length} of your mentee${mentees.length === 1 ? '' : 's'} could use a check-in`,
           html: `

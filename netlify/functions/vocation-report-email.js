@@ -6,6 +6,7 @@
 // same reasoning as that function — only payload validation and a size
 // ceiling guard what reaches Resend.
 const { Resend } = require('resend');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,7 +48,8 @@ exports.handler = async (event) => {
   try {
     const safeName = String(studentName).replace(/</g, '&lt;');
     const { data, error } = await resend.emails.send({
-      from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+      from: MENTORSHIP_FROM,
+      reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
       to: recipientEmail,
       subject: `${studentName}'s Vocation & Life Pathways Report`,
       html: `

@@ -18,6 +18,7 @@
 const { Resend } = require('resend');
 const { createClient } = require('@supabase/supabase-js');
 const { getAdminClient } = require('./_lib/adminAuth');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 const SUPABASE_URL = 'https://ygtsrdwoikqnrbexjrtl.supabase.co';
 // Same public anon/publishable key already used client-side in assets/supabase.js.
@@ -129,7 +130,8 @@ exports.handler = async (event) => {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const { data, error } = await resend.emails.send({
       // Same single verified sending domain as the other notify-* functions.
-      from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+      from: MENTORSHIP_FROM,
+      reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
       to: mentor.email,
       subject: email.subject,
       html: email.html,

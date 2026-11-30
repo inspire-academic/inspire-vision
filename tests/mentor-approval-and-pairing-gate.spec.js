@@ -35,3 +35,27 @@ test.describe('pairing gate — mentor must be approved and safeguarding-checked
     }
   });
 });
+
+// Every email to mentors/mentees/parents goes out as Inspire Centre CIC with
+// replies to the CIC's Zoho alias (2026-11-30). resend@3 only honours
+// `reply_to` — `replyTo` is silently ignored — so check the exact key.
+test.describe('mentorship emails send as Inspire Centre CIC', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('../netlify/functions/_lib/mentorshipEmail');
+  const FILES = ['admin-mentors', 'guardian-consent-request', 'guardian-consent-resend', 'notify-mentor-message',
+    'notify-mentor-staleness', 'notify-stage-ready', 'vocation-parent-link', 'vocation-report-email'];
+  test('shared sender and reply-to', () => {
+    expect(MENTORSHIP_FROM).toBe('Inspire Centre CIC <noreply@inspireacademic.org>');
+    expect(MENTORSHIP_REPLY_TO).toBe('inspirecenter_cic@inspireacademic.org');
+  });
+  for (const f of FILES) {
+    test(`${f}.js uses them`, () => {
+      const src = fs.readFileSync(path.join(__dirname, '..', 'netlify', 'functions', `${f}.js`), 'utf8');
+      expect(src).toContain('from: MENTORSHIP_FROM');
+      expect(src).toContain('reply_to: MENTORSHIP_REPLY_TO');
+      expect(src).not.toContain('replyTo:');
+      expect(src).not.toContain("'Inspire Mentorship <noreply");
+    });
+  }
+});

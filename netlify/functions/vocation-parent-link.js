@@ -16,6 +16,7 @@
 const { Resend } = require('resend');
 const { createClient } = require('@supabase/supabase-js');
 const { getAdminClient } = require('./_lib/adminAuth');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 const SUPABASE_URL = 'https://ygtsrdwoikqnrbexjrtl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_XxmrO4J18iyQ1Srub73BhQ_FBhd8mXR';
@@ -93,7 +94,8 @@ exports.handler = async (event) => {
       try {
         const resend = new Resend(process.env.RESEND_API_KEY);
         const { error: sendErr } = await resend.emails.send({
-          from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+          from: MENTORSHIP_FROM,
+          reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
           to: parentEmail,
           subject: `${studentName}'s Vocation & Life Pathways Report`,
           html: `
