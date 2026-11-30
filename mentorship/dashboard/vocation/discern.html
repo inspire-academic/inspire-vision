@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Discern | Vocation & Life Pathways | Inspire Mentorship</title>
@@ -236,19 +237,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script src="/mentorship/js/vocation-stage.js"></script>

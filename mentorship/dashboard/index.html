@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Dashboard</title>
@@ -576,26 +577,10 @@
   });
 </script>
 
-<!-- ── THEME TOGGLE ─────────────────────────────────────────────
-     Own localStorage key ("iv-theme") so this doesn't collide with
-     inspireacademic.org's "ia-theme". The [data-theme="light"] surface/
-     text/border overrides live in mentorship/css/mentorship.css (the
-     shared dashboard-shell stylesheet) — see that file's "LIGHT THEME"
-     block. Sidebar/topbar/hero stay pinned dark by design; only the
-     scrollable content area switches. -->
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
+<!-- ── THEME PICKER ─────────────────────────────────────────────
+     The topbar palette button (#themeToggle) is turned into a colour
+     theme picker by /mentorship/js/theme.js (loaded in <head>), shared by
+     every Mentorship page. Themes live in mentorship.css "COLOUR THEMES". -->
 
 <!-- ── SUPABASE AUTH + LIVE DATA ─────────────────────────────────
      Reads from the mentorship.* schema (supabase/mentorship_schema.sql).

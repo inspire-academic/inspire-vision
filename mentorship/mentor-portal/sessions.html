@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Sessions</title>
@@ -126,7 +127,7 @@
         <div class="auth-msg" id="sessionFormMsg"></div>
         <div style="display:flex; gap:10px">
           <button class="auth-btn" id="saveSessionBtn" style="flex:1">Save Session</button>
-          <button class="auth-btn" id="cancelEditBtn" style="flex:0 0 auto; display:none; background:transparent; border:1px solid rgba(255,255,255,.15)">Cancel</button>
+          <button class="auth-btn" id="cancelEditBtn" style="flex:0 0 auto; display:none; background:transparent; border:1px solid var(--border-md)">Cancel</button>
         </div>
       </div>
 
@@ -164,19 +165,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 <script src="/assets/supabase.js"></script>
 <script>
   const $ = id => document.getElementById(id);

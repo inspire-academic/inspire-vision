@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | My Wellbeing</title>
@@ -14,13 +15,13 @@
   <link rel="stylesheet" href="/assets/styles.css">
   <link rel="stylesheet" href="/mentorship/css/mentorship.css">
   <style>
-    .epoch-item { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .epoch-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
     .epoch-item:last-child { border-bottom: none; }
-    .epoch-item-text { font-size: 14px; margin-bottom: 10px; color: #F5F1EA; }
+    .epoch-item-text { font-size: 14px; margin-bottom: 10px; color: var(--text); }
     .epoch-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .epoch-opt { text-align: center; }
     .epoch-opt input { display: block; margin: 0 auto 4px; }
-    .epoch-opt label { font-size: 10.5px; color: rgba(245,241,234,.6); line-height: 1.3; display: block; }
+    .epoch-opt label { font-size: 10.5px; color: var(--text-muted); line-height: 1.3; display: block; }
     .epoch-domain-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .epoch-domain-label { width: 110px; flex-shrink: 0; font-size: 13px; font-weight: 700; }
     .epoch-domain-score { width: 34px; text-align: right; font-family: 'Fraunces', serif; font-weight: 700; font-size: 14px; flex-shrink: 0; }
@@ -223,19 +224,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vocation Pathway Review | Inspire Mentorship</title>
@@ -15,7 +16,7 @@
   <link rel="stylesheet" href="/mentorship/css/mentorship.css">
   <style>
     .mp-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .mp-tab { padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: rgba(245,241,234,.75); cursor: pointer; }
+    .mp-tab { padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--card-bg2); border: 1px solid var(--border-md); color: var(--text-muted); cursor: pointer; }
     .mp-tab.active { background: var(--mentorship-gold); color: #fff; border-color: var(--mentorship-gold); }
     .mp-section { display: none; }
     .mp-section.active { display: block; }
@@ -59,7 +60,7 @@
     .voc-d-dots i.on { background: var(--mentorship-gold); border-color: var(--mentorship-gold); }
     .voc-d-score { font-size: 12px; font-weight: 700; min-width: 26px; text-align: right; }
     .voc-d-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .voc-d-chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--gold-dim, rgba(184,92,26,.15)); color: var(--text, #F5F1EA); border: 1px solid rgba(184,92,26,.35); }
+    .voc-d-chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--gold-dim, color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent)); color: var(--text, #F5F1EA); border: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 35%, transparent); }
     .voc-d-env { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; color: var(--text-soft, rgba(245,241,234,.5)); }
     .voc-d-env span:first-child { text-align: right; }
     .voc-d-env .picked { color: var(--text, #F5F1EA); font-weight: 800; }
@@ -71,7 +72,7 @@
     .voc-d-entry strong { color: var(--text, #F5F1EA); }
     .voc-d-entry .voc-d-field { margin-top: 6px; white-space: pre-wrap; }
     .voc-d-entry .voc-d-field b { color: var(--text-soft, rgba(245,241,234,.6)); font-weight: 700; }
-    .voc-talk { background: linear-gradient(135deg, rgba(184,92,26,.16), rgba(184,92,26,.04)); border: 1px solid rgba(184,92,26,.3); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+    .voc-talk { background: linear-gradient(135deg, color-mix(in srgb, var(--gold, #B85C1A) 16%, transparent), color-mix(in srgb, var(--gold, #B85C1A) 4%, transparent)); border: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 30%, transparent); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
     .voc-talk-title { font-size: 13px; font-weight: 800; color: var(--text, #F5F1EA); margin-bottom: 2px; }
     .voc-talk-sub { font-size: 12px; color: var(--text-soft, rgba(245,241,234,.55)); margin-bottom: 10px; }
     .voc-talk ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted, rgba(245,241,234,.85)); line-height: 1.7; }
@@ -315,19 +316,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 <script src="/assets/supabase.js"></script>
 <script src="/mentorship/js/vocation-discover-content.js"></script>
 <script>
@@ -617,7 +605,7 @@
       .select().single();
     btn.disabled = false; btn.textContent = 'Save Observation';
     if (error) { msg.textContent = error.message || 'Could not save this observation.'; msg.style.color = '#f87171'; return; }
-    msg.textContent = 'Saved.'; msg.style.color = '#4ade80';
+    msg.textContent = 'Saved.'; msg.style.color = 'var(--success, #4ade80)';
     $('observationNote').value = ''; $('shareWithStudent').checked = false;
     const { data: refreshed } = await dbClient.schema('mentorship').from('vocation_mentor_observations')
       .select('*').eq('mentor_id', currentUser.id).eq('student_id', studentId).order('created_at', { ascending: false });

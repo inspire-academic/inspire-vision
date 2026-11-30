@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Start Your Journey | Vocation & Life Pathways | Inspire Mentorship</title>
@@ -31,7 +32,7 @@
     .voc-start-expect-item strong { display: block; font-size: 14px; color: var(--text, #F5F1EA); margin-bottom: 3px; }
     .voc-start-expect-item span { display: block; font-size: 12.5px; color: var(--text-soft, rgba(245,241,234,.6)); line-height: 1.5; }
     .voc-start-banner { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; border-radius: 20px; padding: 36px 36px; margin-bottom: 28px;
-      background: linear-gradient(135deg, rgba(184,92,26,.22), rgba(184,92,26,.05)); border: 1px solid rgba(184,92,26,.3); }
+      background: linear-gradient(135deg, color-mix(in srgb, var(--gold, #B85C1A) 22%, transparent), color-mix(in srgb, var(--gold, #B85C1A) 5%, transparent)); border: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 30%, transparent); }
     .voc-start-banner h2 { font-family: 'Fraunces', serif; font-size: clamp(22px, 2.8vw, 32px); font-weight: 700; color: var(--text, #F5F1EA); margin: 0 0 8px; line-height: 1.2; }
     .voc-start-banner p { font-size: 16px; color: var(--mentorship-gold); margin: 0; }
     .voc-start-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -249,19 +250,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script src="/mentorship/js/vocation-stage.js"></script>

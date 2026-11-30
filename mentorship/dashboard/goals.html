@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Goals & Plan</title>
@@ -239,19 +240,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script>
@@ -339,7 +327,7 @@
             ${active ? '<button class="list-card-btn checkin-toggle-btn">Check In</button><button class="list-card-btn primary mark-complete-btn">Mark Complete</button>' : '<span class="badge badge-muted">Completed</span>'}
           </div>
           ${active ? `
-          <div class="checkin-form" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,.08)">
+          <div class="checkin-form" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border)">
             <div class="auth-field">
               <label>How's this moving?</label>
               <select class="checkin-stage">
