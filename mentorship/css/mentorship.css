@@ -136,7 +136,7 @@ body.auth-body {
    indicator, chip multi-select, and rating sliders. ──────────────── */
 .onboard-card { max-width: 480px }
 .onboard-steps { display: flex; gap: 6px; margin-bottom: 24px }
-.onboard-steps span { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.12) }
+.onboard-steps span { flex: 1; height: 4px; border-radius: 999px; background: var(--border-md) }
 .onboard-steps span.done, .onboard-steps span.active { background: var(--mentorship-gold) }
 .onboard-skip { display: block; text-align: center; font-size: 13px; color: var(--text-soft); margin-top: 14px }
 .onboard-skip:hover { color: var(--text) }
@@ -1714,3 +1714,35 @@ html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :
 html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .health-amber { color: #8A4B00 }
 /* Logo tile and avatar: the dark theme blends to a fixed olive-gold; follow the theme instead */
 html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.brand-shield, .topbar-avatar) { background: linear-gradient(135deg, var(--gold), var(--gold-light)) }
+/* Sign-in, sign-up and onboarding (body.auth-body) follow the theme too (2026-11-30),
+   so a new mentee does not go from a black sign-up into a light dashboard. */
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) body.auth-body {
+  background: radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%),
+              radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--gold-light) 10%, transparent), transparent 60%), var(--navy);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .auth-card { background: var(--card-bg); border-color: var(--border); box-shadow: 0 1px 2px rgba(var(--line),.05), 0 12px 36px rgba(var(--line),.08) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.auth-field input, .auth-field textarea, .auth-field select) { background: var(--navy) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .auth-btn-secondary:hover { border-color: var(--gold) }
+/* One-time "New: make it yours" hint under the palette button (theme.js) */
+.theme-hint {
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 155;
+  width: 232px; padding: 14px 14px 12px;
+  background: var(--gold); color: var(--on-gold, #fff);
+  border-radius: var(--radius-sm, 10px); box-shadow: 0 14px 36px rgba(0,0,0,.22);
+  font-size: 13px; line-height: 1.4; display: grid; gap: 4px;
+  animation: themeHintIn .3s ease both;
+}
+.theme-hint::before {
+  content: ""; position: absolute; top: -6px; right: 16px; width: 12px; height: 12px;
+  background: var(--gold); transform: rotate(45deg); border-radius: 2px;
+}
+.theme-hint strong { font-size: 14px; font-weight: 800; color: #fff }
+.theme-hint span { color: rgba(255,255,255,.92) }
+.theme-hint-actions { display: flex; gap: 8px; margin-top: 8px }
+.theme-hint-actions button { min-height: 36px; padding: 0 14px; border-radius: 999px; font: 700 13px var(--font-body, inherit); cursor: pointer; border: 1px solid rgba(255,255,255,.6) }
+.theme-hint-show { background: #fff; color: var(--gold); border-color: #fff }
+.theme-hint-later { background: transparent; color: #fff }
+.theme-hint-actions button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.topbar-theme-toggle.theme-picker-new { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px var(--gold-dim) }
+@keyframes themeHintIn { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .theme-hint { animation: none } }
