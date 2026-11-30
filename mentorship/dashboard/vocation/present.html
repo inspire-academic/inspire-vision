@@ -283,15 +283,12 @@
   const QUICK_EVIDENCE_ITEMS = ['Evidence notebook', 'Career profile shortlist', 'Test-stage field notes', 'Falsifiable hypotheses', 'Working statement of vocation', 'Action plan'];
 
   const savePrepDebounced = debounceAutosave(async () => {
-    const { error } = await dbClient.schema('mentorship').from('vocation_presentation_prep')
-      .upsert({
-        student_id: currentUser.id,
-        talking_points: prep.talking_points,
-        anticipated_questions: prep.anticipated_questions,
-        evidence_checklist: prep.evidence_checklist,
-        included_report_sections: prep.included_report_sections,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'student_id' });
+    const { error } = await vocationGuardedSave(dbClient, 'vocation_presentation_prep', 'prep', { student_id: currentUser.id }, {
+      talking_points: prep.talking_points,
+      anticipated_questions: prep.anticipated_questions,
+      evidence_checklist: prep.evidence_checklist,
+      included_report_sections: prep.included_report_sections,
+    }, 'student_id');
     if (error) return { error }; // debounceAutosave shows it and retries
     await markStageInProgress(dbClient, currentUser.id, 'present');
     updateGate();
@@ -415,6 +412,8 @@
       if (vocationLoadFailed([progressRes, prepRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
+      // Version this tab loaded — guards against a stale tab overwriting (vocation-stage.js).
+      vocationTrackVersion('vocation_presentation_prep', 'prep', prepRes.data?.updated_at);
       if (prepRes.data) {
         prep.talking_points = prepRes.data.talking_points || [];
         prep.anticipated_questions = prepRes.data.anticipated_questions || [];

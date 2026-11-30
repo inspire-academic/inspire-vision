@@ -129,6 +129,7 @@ window.markStageReadyForReview = async function markStageReadyForReview(dbClient
 // only remembers its LAST call, so sharing one across records drops
 // every earlier record's pending save.
 window.__vocationAutosavers = window.__vocationAutosavers || [];
+const VOCATION_CONFLICT = 'VOCATION_CONFLICT';
 
 function vocationSaveStatusEl() {
   let el = document.getElementById('vocSaveStatus');
@@ -159,10 +160,14 @@ function refreshVocationSaveStatus() {
   const savers = window.__vocationAutosavers;
   const failed = savers.some(s => s.state === 'failed');
   const busy = savers.some(s => s.state === 'pending' || s.state === 'saving');
+  const conflict = savers.some(s => s.state === 'conflict');
   const el = vocationSaveStatusEl();
   clearTimeout(vocationSavedHideTimer);
   el.style.pointerEvents = 'none';
-  if (failed &&savers.some(s => s.state === 'failed' && vocationIsAuthError(s.lastError))) {
+  if (conflict) {
+    el.textContent = 'Not saved — changed in another tab. See the message at the top.';
+    el.style.borderColor = '#fbbf24'; el.style.color = '#fcd34d'; el.style.opacity = '1';
+  } else if (failed &&savers.some(s => s.state === 'failed' && vocationIsAuthError(s.lastError))) {
     el.innerHTML = 'Not saved — your sign-in has expired. <a href="/mentorship/login.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;pointer-events:auto">Sign in again in a new tab</a>, then come back here. Keep this page open.';
     el.style.borderColor = '#f87171'; el.style.color = '#fca5a5'; el.style.opacity = '1'; el.style.pointerEvents = 'auto';
   } else if (failed) {
@@ -200,6 +205,13 @@ window.debounceAutosave = function debounceAutosave(fn, ms = 800) {
       // A newer edit arrived while this one was saving; its own run will
       // carry the latest state, so this result no longer matters.
       s.state = 'pending';
+    } else if (error && error.code === VOCATION_CONFLICT) {
+      // Changed in another tab/device since this page loaded it. Retrying
+      // would overwrite that, so stop and let the mentee choose (banner).
+      s.lastError = error;
+      s.state = 'conflict';
+      s.failedArgs = args;
+      clearTimeout(s.retryTimer);
     } else if (error) {
       console.warn('Autosave failed, will retry:', error);
       s.lastError = error;
@@ -223,8 +235,9 @@ window.debounceAutosave = function debounceAutosave(fn, ms = 800) {
       s.timer = null;
       args = s.pendingArgs;
       s.pendingArgs = null;
-    } else if (s.state === 'failed') {
+    } else if (s.state === 'failed' || (s.state === 'conflict' && s.forceNext)) {
       clearTimeout(s.retryTimer);
+      s.forceNext = false;
       args = s.failedArgs;
     }
     if (args) s.chain = s.chain.then(() => attempt(args));
@@ -270,6 +283,7 @@ if (!window.__vocationFlushListenersAdded) {
   });
   window.addEventListener('pagehide', flushAllPendingAutosaves);
   window.addEventListener('beforeunload', (e) => {
+    if (window.__vocationReloadingForLatest) return; // mentee chose "Load the latest version"
     if (!window.vocationHasUnsavedChanges()) return;
     flushAllPendingAutosaves();
     e.preventDefault();
@@ -336,18 +350,143 @@ window.vocationPauseForLoadFailure = function vocationPauseForLoadFailure() {
   content.prepend(banner);
 };
 
-// saveReflection(dbClient, studentId, sectionKey, payload) — upsert into
+// ── Two-tab / two-device overwrite protection (2026-11-30) ─────────
+// Most autosaves write a WHOLE record (a Discover section's payload, the
+// pathway plan, the presentation prep). With the same page open in two
+// tabs — or on a phone and a laptop — the tab holding older data would
+// silently overwrite newer answers the moment the mentee touched anything
+// there. Now every such save is conditional on the record being unchanged
+// since this page loaded it (its updated_at acts as a version):
+//   * the page calls vocationTrackVersion() with what it loaded;
+//   * vocationGuardedSave() only updates the row if updated_at still
+//     matches (or only inserts if it still doesn't exist);
+//   * if it changed, nothing is written: the save is held, and a banner
+//     lets the mentee load the latest version or keep this tab's version.
+// Records the page never tracked (e.g. typed into before the load
+// finished) fall back to the old plain upsert.
+const vocationVersions = window.__vocationVersions = window.__vocationVersions || new Map();
+const VOCATION_FORCE = 'force';
+const vocationConflictIds = new Set();
+const vocationTabId = Math.random().toString(36).slice(2);
+const vocationChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('inspire-vocation-saves') : null;
+
+// vocationTrackVersion(table, key, updatedAt) — record the version this
+// page loaded. Pass null/undefined when the record doesn't exist yet.
+window.vocationTrackVersion = function vocationTrackVersion(table, key, updatedAt) {
+  vocationVersions.set(`${table}|${key}`, updatedAt || null);
+};
+
+function vocationIsDuplicateError(err) {
+  return !!err && (err.code === '23505' || /duplicate key/i.test(err.message || ''));
+}
+
+function vocationConflict(id) {
+  vocationConflictIds.add(id);
+  window.vocationShowConflict('conflict');
+  return { error: { code: VOCATION_CONFLICT, message: 'Changed in another tab or on another device — not saved' } };
+}
+
+// vocationGuardedSave(dbClient, table, key, match, values, onConflict)
+//   key        — this record's id within the table for version tracking
+//   match      — the columns identifying the row, e.g. { student_id }
+//   values     — the columns to write (updated_at is added here)
+//   onConflict — the upsert conflict target, used for untracked records
+window.vocationGuardedSave = async function vocationGuardedSave(dbClient, table, key, match, values, onConflict) {
+  const id = `${table}|${key}`;
+  const now = new Date().toISOString();
+  const row = { ...match, ...values, updated_at: now };
+  const from = () => dbClient.schema('mentorship').from(table);
+  const known = vocationVersions.get(id);
+  let res;
+  if (!vocationVersions.has(id) || known === VOCATION_FORCE) {
+    res = await from().upsert(row, { onConflict }).select('updated_at');
+  } else if (known === null) {
+    res = await from().insert(row).select('updated_at');
+    if (vocationIsDuplicateError(res.error)) return vocationConflict(id);
+  } else {
+    let q = from().update({ ...values, updated_at: now });
+    Object.entries(match).forEach(([col, val]) => { q = q.eq(col, val); });
+    res = await q.eq('updated_at', known).select('updated_at');
+    if (!res.error && !(res.data && res.data.length)) return vocationConflict(id);
+  }
+  if (res.error) return { error: res.error };
+  const saved = (res.data && res.data[0] && res.data[0].updated_at) || now;
+  vocationVersions.set(id, saved);
+  vocationConflictIds.delete(id);
+  if (vocationChannel) vocationChannel.postMessage({ id, version: saved, from: vocationTabId });
+  return { error: null };
+};
+
+// Another tab on this device just saved a record this page also holds:
+// warn straight away, before the mentee types over stale data here.
+if (vocationChannel) {
+  vocationChannel.onmessage = (e) => {
+    const { id, version, from } = e.data || {};
+    if (from === vocationTabId || !vocationVersions.has(id)) return;
+    const known = vocationVersions.get(id);
+    if (known === VOCATION_FORCE || known === version) return;
+    window.vocationShowConflict('stale');
+  };
+}
+
+// vocationShowConflict(mode) — 'stale': another tab changed it (nothing
+// lost yet); 'conflict': a save here was held back to avoid overwriting.
+window.vocationShowConflict = function vocationShowConflict(mode) {
+  let banner = document.getElementById('vocConflict');
+  if (banner && banner.dataset.mode === 'conflict' && mode === 'stale') return;
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'vocConflict';
+    banner.setAttribute('role', 'alert');
+    // Fixed + solid (not inside .content): stage pages lay .content out as
+    // a grid, and theme card colours are translucent — either made the
+    // message hard to read. Same look in light and dark themes.
+    banner.style.cssText = 'position:fixed;top:76px;left:50%;transform:translateX(-50%);width:min(640px, calc(100vw - 24px));z-index:1002;'
+      + 'padding:16px 18px;border-radius:14px;border:1px solid #fbbf24;background:#2a2119;box-shadow:0 10px 40px rgba(0,0,0,.45);'
+      + 'color:#F5F1EA;font-size:14px;line-height:1.6;';
+    document.body.appendChild(banner);
+  }
+  banner.dataset.mode = mode;
+  const btn = 'display:inline-block;margin:10px 10px 0 0;padding:8px 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;';
+  banner.innerHTML = (mode === 'conflict'
+    ? '<strong style="color:#fcd34d">Your answers were changed in another tab or on another device.</strong> '
+      + 'So nothing gets overwritten, your latest change in this tab hasn’t been saved yet. Choose which version to keep:'
+    : '<strong style="color:#fcd34d">This page is open in another tab, and you’ve saved changes there.</strong> '
+      + 'Load the latest version before carrying on here, so this tab doesn’t work from older answers.')
+    + '<div><button type="button" id="vocConflictReload" style="' + btn + 'background:#fbbf24;color:#1a1410;border:0">Load the latest version</button>'
+    + (mode === 'conflict' ? '<button type="button" id="vocConflictKeep" style="' + btn + 'background:transparent;color:inherit;border:1px solid var(--border-md, rgba(255,255,255,.2))">Keep what’s in this tab</button>' : '')
+    + '</div>';
+  banner.querySelector('#vocConflictReload').addEventListener('click', () => {
+    window.__vocationReloadingForLatest = true;
+    location.reload();
+  });
+  const keep = banner.querySelector('#vocConflictKeep');
+  if (keep) keep.addEventListener('click', () => {
+    vocationConflictIds.forEach(id => vocationVersions.set(id, VOCATION_FORCE));
+    vocationConflictIds.clear();
+    banner.remove();
+    window.__vocationAutosavers.forEach((s) => { if (s.state === 'conflict') { s.forceNext = true; s.runNow(); } });
+  });
+};
+
+// saveReflection(dbClient, studentId, sectionKey, payload) — save into
 // vocation_reflections, the shared autosave table backing most Discover
 // submodules, Discern's calling reflection, and Design's 10-year
-// conversation.
+// conversation. Guarded against two-tab overwrites (see above).
 window.saveReflection = async function saveReflection(dbClient, studentId, sectionKey, payload) {
-  const { error } = await dbClient.schema('mentorship').from('vocation_reflections')
-    .upsert(
-      { student_id: studentId, section_key: sectionKey, payload, updated_at: new Date().toISOString() },
-      { onConflict: 'student_id,section_key' },
-    );
+  const { error } = await window.vocationGuardedSave(dbClient, 'vocation_reflections', sectionKey,
+    { student_id: studentId, section_key: sectionKey }, { payload }, 'student_id,section_key');
   if (error) console.warn(`saveReflection(${sectionKey}) failed:`, error);
   return { error };
+};
+
+// vocationTrackReflections(rows, sectionKeys) — record loaded versions for
+// vocation_reflections rows (selected with updated_at); keys with no row
+// are tracked as "doesn't exist yet".
+window.vocationTrackReflections = function vocationTrackReflections(rows, sectionKeys) {
+  const byKey = Object.fromEntries((rows || []).map(r => [r.section_key, r.updated_at]));
+  new Set([...(sectionKeys || []), ...Object.keys(byKey)])
+    .forEach(k => window.vocationTrackVersion('vocation_reflections', k, byKey[k]));
 };
 
 // loadReflections(dbClient, studentId, sectionKeys) -> { [sectionKey]: payload }

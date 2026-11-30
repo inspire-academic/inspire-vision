@@ -287,13 +287,10 @@
 
   // ── Preferred / Alternative pathway autosave ────────────────
   const savePathwayDebounced = debounceAutosave(async () => {
-    const { error } = await dbClient.schema('mentorship').from('vocation_pathway_plan')
-      .upsert({
-        student_id: currentUser.id,
-        preferred_pathway: pathwayPlan.preferred_pathway,
-        alternative_pathway: pathwayPlan.alternative_pathway,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'student_id' });
+    const { error } = await vocationGuardedSave(dbClient, 'vocation_pathway_plan', 'plan', { student_id: currentUser.id }, {
+      preferred_pathway: pathwayPlan.preferred_pathway,
+      alternative_pathway: pathwayPlan.alternative_pathway,
+    }, 'student_id');
     if (error) return { error }; // debounceAutosave shows it and retries
     await markStageInProgress(dbClient, currentUser.id, 'design');
     updateGate();
@@ -499,11 +496,14 @@
         dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status').eq('student_id', user.id),
         dbClient.schema('mentorship').from('vocation_pathway_plan').select('*').eq('student_id', user.id).maybeSingle(),
         dbClient.schema('mentorship').from('vocation_action_plan_items').select('*').eq('student_id', user.id),
-        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload').eq('student_id', user.id).eq('section_key', 'design.ten_year_life'),
+        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload, updated_at').eq('student_id', user.id).eq('section_key', 'design.ten_year_life'),
       ]);
       if (vocationLoadFailed([progressRes, planRes, itemsRes, reflectionsRes])) return; // never render editable empty state over unloaded saved work
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
+      // Versions this tab loaded — guards against a stale tab overwriting (vocation-stage.js).
+      vocationTrackVersion('vocation_pathway_plan', 'plan', planRes.data?.updated_at);
+      vocationTrackReflections(reflectionsRes.data, ['design.ten_year_life']);
       if (planRes.data) {
         pathwayPlan.preferred_pathway = planRes.data.preferred_pathway || {};
         pathwayPlan.alternative_pathway = planRes.data.alternative_pathway || {};
