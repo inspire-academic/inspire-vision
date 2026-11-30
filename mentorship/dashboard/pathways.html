@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Growth Pathways</title>
@@ -21,10 +22,10 @@
     .lesson-body { margin-top: 14px; display: none; }
     .lesson-card.open .lesson-body { display: block; }
     .lesson-text { font-size: 14px; color: var(--text-muted, rgba(245,241,234,.75)); line-height: 1.65; white-space: pre-line; margin-bottom: 16px; }
-    .lesson-reflect label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: rgba(245,241,234,.85) }
+    .lesson-reflect label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text) }
     .lesson-reflect textarea {
-      width: 100%; min-height: 70px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.13);
-      border-radius: 10px; padding: 11px 14px; font-size: 14px; font-family: inherit; color: #F5F1EA; resize: vertical;
+      width: 100%; min-height: 70px; background: var(--card-bg2); border: 1px solid var(--border-md);
+      border-radius: 10px; padding: 11px 14px; font-size: 14px; font-family: inherit; color: var(--text); resize: vertical;
       margin-bottom: 12px; box-sizing: border-box;
     }
     .lesson-chevron { transition: transform .15s; opacity: .5; }
@@ -203,19 +204,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script>

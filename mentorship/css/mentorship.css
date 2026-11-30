@@ -33,7 +33,7 @@
    stub pages, no way for anyone to register). ──────────────────── */
 body.auth-body {
   background: var(--mentorship-navy);
-  color: #F5F1EA;
+  color: var(--text);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   min-height: 100vh;
   display: grid;
@@ -43,8 +43,8 @@ body.auth-body {
 .auth-card {
   width: 100%;
   max-width: 420px;
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.1);
+  background: var(--card-bg2);
+  border: 1px solid var(--border);
   border-radius: 18px;
   padding: 36px 32px;
 }
@@ -62,13 +62,13 @@ body.auth-body {
   font-weight: 700;
   margin-bottom: 6px;
 }
-.auth-sub { color: rgba(245,241,234,.62); font-size: 13px; margin-bottom: 28px; line-height: 1.5 }
+.auth-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 28px; line-height: 1.5 }
 .auth-field { margin-bottom: 16px }
-.auth-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: rgba(245,241,234,.85) }
+.auth-field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text) }
 .auth-field input, .auth-field textarea {
   width: 100%;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.13);
+  background: var(--card-bg2);
+  border: 1px solid var(--border-md);
   border-radius: 10px;
   padding: 11px 14px;
   /* 16px, not 14px: below 16px, iOS Safari auto-zooms the whole page on
@@ -79,14 +79,14 @@ body.auth-body {
      one change here covers all of them. */
   font-size: 16px;
   font-family: inherit;
-  color: #F5F1EA;
+  color: var(--text);
 }
 .auth-field input:focus, .auth-field textarea:focus {
   outline: none;
   border-color: var(--mentorship-gold);
 }
 .auth-field textarea { resize: vertical; min-height: 80px }
-.auth-check { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: rgba(245,241,234,.7); margin-bottom: 20px; line-height: 1.5 }
+.auth-check { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5 }
 .auth-check input { margin-top: 3px }
 .auth-btn {
   width: 100%;
@@ -104,17 +104,17 @@ body.auth-body {
 .auth-msg.show { display: block }
 .auth-msg.error { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5 }
 .auth-msg.success { background: rgba(74,222,128,.12); border: 1px solid rgba(74,222,128,.3); color: #86efac }
-.auth-footer { text-align: center; font-size: 13px; color: rgba(245,241,234,.6); margin-top: 20px }
+.auth-footer { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 20px }
 .auth-footer a { color: var(--mentorship-gold); font-weight: 700 }
 .auth-field select {
   width: 100%;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.13);
+  background: var(--card-bg2);
+  border: 1px solid var(--border-md);
   border-radius: 10px;
   padding: 11px 14px;
   font-size: 16px; /* same iOS auto-zoom reasoning as .auth-field input above */
   font-family: inherit;
-  color: #F5F1EA;
+  color: var(--text);
 }
 .auth-field select:focus { outline: none; border-color: var(--mentorship-gold) }
 .auth-btn-secondary {
@@ -122,8 +122,8 @@ body.auth-body {
   padding: 13px;
   border-radius: 10px;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.15);
-  color: rgba(245,241,234,.8);
+  border: 1px solid var(--border-md);
+  color: var(--text);
   font-size: 14px;
   font-weight: 700;
   margin-top: 10px;
@@ -138,15 +138,15 @@ body.auth-body {
 .onboard-steps { display: flex; gap: 6px; margin-bottom: 24px }
 .onboard-steps span { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.12) }
 .onboard-steps span.done, .onboard-steps span.active { background: var(--mentorship-gold) }
-.onboard-skip { display: block; text-align: center; font-size: 13px; color: rgba(245,241,234,.55); margin-top: 14px }
-.onboard-skip:hover { color: rgba(245,241,234,.8) }
+.onboard-skip { display: block; text-align: center; font-size: 13px; color: var(--text-soft); margin-top: 14px }
+.onboard-skip:hover { color: var(--text) }
 .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px }
 .chip {
   padding: 9px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.15);
-  background: rgba(255,255,255,.04);
-  color: rgba(245,241,234,.8);
+  border: 1px solid var(--border-md);
+  background: var(--card-bg2);
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
   transition: border-color .15s, background .15s, color .15s;
@@ -154,7 +154,7 @@ body.auth-body {
 .chip.selected { background: var(--mentorship-gold); border-color: var(--mentorship-gold); color: #fff }
 .wheel-row { margin-bottom: 18px }
 .wheel-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px }
-.wheel-row-top span:first-child { font-weight: 700; color: rgba(245,241,234,.9) }
+.wheel-row-top span:first-child { font-weight: 700; color: var(--text) }
 .wheel-row-top span:last-child { color: var(--mentorship-gold); font-weight: 700 }
 .wheel-row input[type="range"] {
   width: 100%;
@@ -191,8 +191,8 @@ body.auth-body {
   font-size: 13px;
   font-weight: 700;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.15);
-  color: rgba(245,241,234,.7);
+  border: 1px solid var(--border-md);
+  color: var(--text-muted);
   white-space: nowrap;
   cursor: pointer;
   transition: border-color .15s, color .15s;
@@ -217,9 +217,9 @@ body.auth-body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .04em;
-  background: rgba(184,92,26,.15);
+  background: color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent);
   color: var(--mentorship-gold);
-  border: 1px solid rgba(184,92,26,.3);
+  border: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 30%, transparent);
 }
 .badge.badge-muted { background: var(--card-bg2, rgba(255,255,255,.06)); color: var(--text-muted, rgba(245,241,234,.6)); border-color: var(--border, rgba(255,255,255,.1)) }
 /* Match-health signal — session/message/check-in silence detection.
@@ -470,7 +470,7 @@ body.auth-body {
       cursor: pointer;
     }
     .nav-item svg { width: 17px; height: 17px; stroke-width: 1.8; flex-shrink: 0 }
-    .nav-item:hover { color: var(--text); background: rgba(255,255,255,.06) }
+    .nav-item:hover { color: var(--text); background: var(--card-bg2) }
     .nav-item.active {
       color: var(--text);
       background: rgba(201,168,76,.12);
@@ -606,7 +606,7 @@ body.auth-body {
       display: none;
       align-items: center;
       gap: 8px;
-      background: rgba(255,255,255,.06);
+      background: var(--card-bg2);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 8px 16px;
@@ -1018,7 +1018,7 @@ body.auth-body {
       font-size: 14px; font-weight: 800;
       /* Fixed gradient regardless of theme (photo placeholder tile) —
          its fallback initial needs fixed light text to stay legible. */
-      color: #F5F1EA;
+      color: var(--text);
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -1391,16 +1391,16 @@ body.public-page-body {
 .pg-value-icon {
   width: 40px; height: 40px; border-radius: 10px; margin-bottom: 14px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(184,92,26,.15); color: var(--mentorship-gold);
+  background: color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent); color: var(--mentorship-gold);
 }
 .pg-value-icon svg { width: 20px; height: 20px; stroke-width: 1.7; }
 .pg-value-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
 .pg-value-card p { font-size: 13px; color: rgba(245,241,234,.62); line-height: 1.6; }
 
-.pg-safety-section { background: rgba(184,92,26,.06); border-top: 1px solid rgba(184,92,26,.2); border-bottom: 1px solid rgba(184,92,26,.2); }
+.pg-safety-section { background: color-mix(in srgb, var(--gold, #B85C1A) 6%, transparent); border-top: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 20%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--gold, #B85C1A) 20%, transparent); }
 .pg-safety-list { display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 0 auto; }
 .pg-safety-item { display: flex; gap: 14px; align-items: flex-start; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px 20px; }
-.pg-safety-check { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: rgba(184,92,26,.18); color: var(--mentorship-gold); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.pg-safety-check { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--gold, #B85C1A) 18%, transparent); color: var(--mentorship-gold); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 .pg-safety-check svg { width: 14px; height: 14px; stroke-width: 3; }
 .pg-safety-item p { font-size: 14px; line-height: 1.55; color: rgba(245,241,234,.85); }
 .pg-safety-item strong { color: #fff; }
@@ -1444,7 +1444,7 @@ body.public-page-body {
 .pg-path-icon {
   width: 46px; height: 46px; border-radius: 12px; margin-bottom: 16px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(184,92,26,.15); color: var(--mentorship-gold);
+  background: color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent); color: var(--mentorship-gold);
 }
 .pg-path-icon svg { width: 22px; height: 22px; stroke-width: 1.7; }
 .pg-path-card h3 { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700; margin-bottom: 8px; }
@@ -1528,15 +1528,15 @@ body.public-page-body {
   position: absolute; top: 24px; right: 28px; z-index: 3;
   width: 232px; background: rgba(22,19,16,.88); backdrop-filter: blur(16px);
   border: 1px solid var(--border-md, rgba(255,255,255,.13)); border-radius: var(--radius, 16px);
-  padding: 18px; color: #F5F1EA;
+  padding: 18px; color: var(--text);
 }
 @media (min-width: 901px) { .voc-framework-card { display: block; } }
-.voc-framework-label { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: rgba(245,241,234,.5); font-weight: 800; margin-bottom: 12px; }
+.voc-framework-label { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-soft); font-weight: 800; margin-bottom: 12px; }
 .voc-framework-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.voc-framework-item { text-align: center; padding: 10px 4px; border-radius: 10px; background: rgba(255,255,255,.05); }
-.voc-framework-item-label { font-size: 10px; font-weight: 700; color: #F5F1EA; }
+.voc-framework-item { text-align: center; padding: 10px 4px; border-radius: 10px; background: var(--card-bg2); }
+.voc-framework-item-label { font-size: 10px; font-weight: 700; color: var(--text); }
 .voc-framework-divider { height: 1px; background: rgba(255,255,255,.1); margin-bottom: 10px; }
-.voc-framework-quote { font-family: var(--font-display, 'Fraunces', serif); font-size: 13px; font-weight: 600; line-height: 1.4; color: #F5F1EA; }
+.voc-framework-quote { font-family: var(--font-display, 'Fraunces', serif); font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--text); }
 
 /* Deliverable cards — replace bare stat counters on the vocation home
    with a named, keepable artifact ("Discovery Notebook") plus a short
@@ -1544,7 +1544,7 @@ body.public-page-body {
    reads as accomplishment, a bare number reads as a KPI dashboard. */
 .voc-deliverable-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
 .voc-deliverable-card { display: flex; flex-direction: column; gap: 10px; }
-.voc-deliverable-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--gold-dim, rgba(184,92,26,.15)); color: var(--mentorship-gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.voc-deliverable-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--gold-dim, color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent)); color: var(--mentorship-gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .voc-deliverable-icon svg { width: 18px; height: 18px; }
 .voc-deliverable-name { font-family: var(--font-display, 'Fraunces', serif); font-size: 16px; font-weight: 700; color: var(--text, #F5F1EA); }
 .voc-deliverable-stat { font-size: 12px; color: var(--text-muted, rgba(245,241,234,.62)); }
@@ -1563,7 +1563,7 @@ body.public-page-body {
 .voc-flow-dots { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
 .voc-flow-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-md, rgba(255,255,255,.14)); background: var(--card-bg, rgba(255,255,255,.03)); color: var(--text-soft, rgba(245,241,234,.5)); font-size: 11px; font-weight: 800; font-family: var(--font-display, 'Fraunces', serif); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; flex-shrink: 0; }
 .voc-flow-dot:hover { border-color: var(--mentorship-gold); }
-.voc-flow-dot.current { border-color: var(--mentorship-gold); color: var(--mentorship-gold); box-shadow: 0 0 0 3px var(--gold-dim, rgba(184,92,26,.15)); }
+.voc-flow-dot.current { border-color: var(--mentorship-gold); color: var(--mentorship-gold); box-shadow: 0 0 0 3px var(--gold-dim, color-mix(in srgb, var(--gold, #B85C1A) 15%, transparent)); }
 .voc-flow-dot.done { background: var(--mentorship-gold); border-color: var(--mentorship-gold); color: #fff; }
 .voc-flow-step-label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--mentorship-gold); font-weight: 800; margin-bottom: 6px; }
 .voc-flow-card { min-height: 340px; display: flex; flex-direction: column; }
@@ -1587,3 +1587,130 @@ body.public-page-body {
    defined above. */
 @keyframes vocPulse { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
 .voc-dot.on, .voc-chip.on { animation: vocPulse .22s ease; }
+
+/* ══════════════════════════════════════════════════════════
+   COLOUR THEMES (added 2026-11-30)
+   Each young person picks their own theme from the palette button in
+   the topbar (mentorship/js/theme.js): three light themes plus the
+   original warm-black "Midnight" (html[data-theme="dark"], which needs
+   no overrides because it's the :root values above). Everyone starts on
+   Warm Clay (DEFAULT_THEME in theme.js). Chosen after the 2026-11-30
+   Gen Z colour research and mock-ups (docs/design/colour-mockups):
+   light-first, gender-neutral bases, the trend colour in one accent.
+
+   Unlike the older single light theme above, these themes also repaint
+   the sidebar, topbar and hero instead of keeping them pinned dark,
+   because that dark chrome was what made the module read as "black".
+   The tokens are also set on .sidebar/.topbar because the light theme's
+   re-pin rule above sets dark tokens directly on them.
+   ══════════════════════════════════════════════════════════ */
+html[data-palette="clay"], html[data-palette="clay"] .sidebar, html[data-palette="clay"] .topbar {
+  --navy: #FBF7F1; --navy-mid: #FFFFFF; --navy-light: #FFFFFF; --side: #F3ECE3;
+  --text: #2A211C; --text-muted: #5E544C; --text-soft: #8A7F76; --line: 42,33,28;
+  --card-bg: #FFFFFF; --card-bg2: #F6EFE6;
+  --gold: #B85C1A; --gold-light: #D9772F; --gold-dim: rgba(184,92,26,.12); --gold-border: rgba(184,92,26,.3);
+  --on-gold: #FFFFFF; --success: #2F7D4F;
+  --hero-grad: linear-gradient(135deg, #7A3D14 0%, #B85C1A 55%, #D98A4A 100%);
+  --hero-ink: 74,34,10; --hero-accent: #FFD2A8;
+}
+html[data-palette="lavender"], html[data-palette="lavender"] .sidebar, html[data-palette="lavender"] .topbar {
+  --navy: #F6F4FB; --navy-mid: #FFFFFF; --navy-light: #FFFFFF; --side: #EEEAF8;
+  --text: #1E1A2E; --text-muted: #5A5470; --text-soft: #857F9C; --line: 30,26,46;
+  --card-bg: #FFFFFF; --card-bg2: #F1EEFA;
+  --gold: #5B47C7; --gold-light: #7A68DB; --gold-dim: rgba(91,71,199,.12); --gold-border: rgba(91,71,199,.3);
+  --on-gold: #FFFFFF; --success: #17785F;
+  --hero-grad: linear-gradient(135deg, #3B2C8F 0%, #5B47C7 55%, #8E7FE8 100%);
+  --hero-ink: 36,26,96; --hero-accent: #DCD4FF;
+}
+html[data-palette="teal"], html[data-palette="teal"] .sidebar, html[data-palette="teal"] .topbar {
+  --navy: #F3F8F6; --navy-mid: #FFFFFF; --navy-light: #FFFFFF; --side: #E7F1EE;
+  --text: #132623; --text-muted: #4C5F5B; --text-soft: #7A8D89; --line: 19,38,35;
+  --card-bg: #FFFFFF; --card-bg2: #EDF5F2;
+  --gold: #0E7470; --gold-light: #14928C; --gold-dim: rgba(14,116,112,.12); --gold-border: rgba(14,116,112,.3);
+  --on-gold: #FFFFFF; --success: #17785F;
+  --hero-grad: linear-gradient(135deg, #0A4F4C 0%, #0E7470 55%, #3FA79E 100%);
+  --hero-ink: 6,52,50; --hero-accent: #A8F0E6;
+}
+/* Shared by all three light themes */
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]),
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.sidebar, .topbar) {
+  --border: rgba(var(--line),.10); --border-md: rgba(var(--line),.18);
+  --mentorship-gold: var(--gold); --mentorship-accent: var(--gold-light);
+  --clr-mentorship: var(--gold); --clr-mentorship-mid: var(--gold-light);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) { color-scheme: light }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .sidebar {
+  background: var(--side); border-right: 1px solid rgba(var(--line),.08);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .topbar {
+  background: color-mix(in srgb, var(--navy) 90%, transparent); color: var(--text);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.card, .list-card, .m-card) {
+  box-shadow: 0 1px 2px rgba(var(--line),.05), 0 6px 20px rgba(var(--line),.05);
+}
+/* Hero and the dark "photo" panels become a rich theme-coloured gradient
+   with white text, instead of a black scrim. */
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero {
+  --text: #FFFFFF; --text-muted: rgba(255,255,255,.86); --text-soft: rgba(255,255,255,.7);
+  --border: rgba(255,255,255,.14); --border-md: rgba(255,255,255,.22);
+  --card-bg: rgba(255,255,255,.1); --card-bg2: rgba(255,255,255,.14);
+  background: var(--hero-grad);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero-img-placeholder { background: var(--hero-grad) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero-overlay {
+  background: linear-gradient(to right, rgba(var(--hero-ink),.9) 0%, rgba(var(--hero-ink),.66) 40%, rgba(var(--hero-ink),.18) 70%, transparent 100%);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero-overlay-bottom { display: none }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.hero-headline .gold, .hero-quote .gold, .hero [class*="eyebrow"], .hero [class*="ref"]) { color: var(--hero-accent) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero-btn {
+  color: var(--hero-accent); border-color: color-mix(in srgb, var(--hero-accent) 55%, transparent); background: rgba(255,255,255,.08);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .hero-btn svg { fill: var(--hero-accent) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.scripture-card, .voc-framework-card) {
+  background: rgba(var(--hero-ink),.5); border-color: rgba(255,255,255,.2);
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.sidebar-cta-bg, .encouragement-bg) { background: var(--hero-grad) }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.sidebar-cta-img, .encouragement-img) { opacity: .16 }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .sidebar-cta {
+  --text: #FFFFFF; --text-muted: rgba(255,255,255,.86); --text-soft: rgba(255,255,255,.7); color: #FFFFFF;
+}
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.sidebar-cta-eyebrow, .sidebar-cta-sig) { color: var(--hero-accent) }
+
+/* Theme picker (theme.js builds it around the topbar's #themeToggle button) */
+.theme-picker-wrap { position: relative; flex-shrink: 0 }
+.topbar-theme-toggle svg { width: 19px; height: 19px; stroke-width: 1.8 }
+.theme-picker {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 160;
+  width: 236px; padding: 8px;
+  background: var(--navy-light); color: var(--text);
+  border: 1px solid var(--border-md); border-radius: var(--radius-sm, 10px);
+  box-shadow: 0 14px 36px rgba(0,0,0,.22);
+}
+.theme-picker[hidden] { display: none }
+.theme-picker-title {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-soft); padding: 6px 10px 8px;
+}
+.theme-picker-option {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 44px; padding: 6px 10px; border-radius: 8px;
+  font: 600 14px var(--font-body, inherit); color: var(--text); text-align: left;
+  background: transparent; border: 0; cursor: pointer;
+}
+.theme-picker-option:hover { background: var(--card-bg2) }
+.theme-picker-option:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }
+.theme-picker-option[aria-pressed="true"] { background: var(--gold-dim) }
+.theme-picker-swatch {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.14);
+}
+.theme-picker-option span:nth-child(2) { flex: 1 }
+.theme-picker-tick { color: var(--gold); font-weight: 800; visibility: hidden }
+.theme-picker-option[aria-pressed="true"] .theme-picker-tick { visibility: visible }
+.theme-picker-note { font-size: 11px; color: var(--text-soft); padding: 8px 10px 4px; line-height: 1.4 }
+/* Status colours: the dark theme uses pale red/green text, unreadable on a light page */
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.auth-msg.error, .health-red) { color: #B42318 }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.auth-msg.success, .health-green) { color: #1F7A45 }
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .health-amber { color: #8A4B00 }
+/* Logo tile and avatar: the dark theme blends to a fixed olive-gold; follow the theme instead */
+html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) :is(.brand-shield, .topbar-avatar) { background: linear-gradient(135deg, var(--gold), var(--gold-light)) }

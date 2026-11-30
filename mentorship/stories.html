@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Community</title>
@@ -178,15 +179,15 @@
         <div class="grid-row" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:24px">
           <div class="card" style="text-align:center; padding:24px 16px">
             <div style="font-size:30px; font-weight:800; color:var(--mentorship-gold)" id="statGoals">—</div>
-            <div style="font-size:12px; color:rgba(245,241,234,.6); margin-top:4px">Goals completed this week</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px">Goals completed this week</div>
           </div>
           <div class="card" style="text-align:center; padding:24px 16px">
             <div style="font-size:30px; font-weight:800; color:var(--mentorship-gold)" id="statCheckins">—</div>
-            <div style="font-size:12px; color:rgba(245,241,234,.6); margin-top:4px">Check-ins this week</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px">Check-ins this week</div>
           </div>
           <div class="card" style="text-align:center; padding:24px 16px">
             <div style="font-size:30px; font-weight:800; color:var(--mentorship-gold)" id="statActive">—</div>
-            <div style="font-size:12px; color:rgba(245,241,234,.6); margin-top:4px">Mentees active this week</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px">Mentees active this week</div>
           </div>
         </div>
 
@@ -251,19 +252,6 @@
   });
 </script>
 
-<script>
-  (function () {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const saved = localStorage.getItem('iv-theme');
-    if (saved) html.setAttribute('data-theme', saved);
-    btn?.addEventListener('click', () => {
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('iv-theme', next);
-    });
-  })();
-</script>
 
 <script src="/assets/supabase.js"></script>
 <script>

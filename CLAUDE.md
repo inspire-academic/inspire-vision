@@ -90,6 +90,22 @@ aliases do the same. All 29 stub pages' inline colours were updated to
 match. If you're building new Mentorship UI, use `var(--clr-mentorship)`
 (or the `--mentorship-*` aliases) — don't reintroduce the old gold.
 
+**2026-11-30 — mentees choose their own colour theme.** The topbar's
+old moon/sun toggle is now a theme picker (`mentorship/js/theme.js`,
+loaded first in `<head>` on every dashboard/mentor-portal page):
+Warm Clay (the default everyone lands on), Lavender Dusk, Sunrise
+Teal, and Midnight (the original warm-black). The choice is saved per
+device in localStorage `iv-palette`. Theme colours live in
+`mentorship.css`'s "COLOUR THEMES" block. The light themes repaint the
+sidebar, topbar and hero too; Midnight is just the `:root` dark values.
+In the light themes `var(--gold)` is the theme's main colour, so it can
+be purple or teal. When building Mentorship UI, use the tokens
+(`var(--text)`, `var(--text-muted)`, `var(--card-bg2)`, `var(--border)`,
+`var(--gold)`, or `color-mix(in srgb, var(--gold) N%, transparent)` for
+tints). Don't hard-code `#F5F1EA`, `rgba(245,241,234,…)` or
+`rgba(184,92,26,…)`, because they disappear or clash in the light
+themes. To change the default, edit `DEFAULT_THEME` in theme.js.
+
 ## CURRENT FILE STRUCTURE — Mentorship module
 
 As of 2026-07-25, every page below is real and wired to live Supabase —
