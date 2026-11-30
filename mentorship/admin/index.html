@@ -45,6 +45,16 @@
     .ix-tool-icon svg { width: 17px; height: 17px; stroke-width: 1.8; }
     .ix-tool-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
     .ix-tool-desc { font-size: 12px; opacity: .6; }
+    /* Gone-quiet mentees (added 2026-11-30) */
+    .ix-quiet-intro { font-size: 13px; opacity: .7; margin: -4px 0 12px; line-height: 1.5; }
+    .ix-quiet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .ix-quiet-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 16px; }
+    .ix-quiet-name { font-weight: 700; font-size: 14px; }
+    .ix-quiet-meta { font-size: 12px; opacity: .65; margin-top: 2px; }
+    .ix-quiet-days { font-family: 'Fraunces', serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+    .ix-quiet-days small { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 600; opacity: .65; }
+    .ix-quiet-none { font-size: 13px; opacity: .7; }
   </style>
 </head>
 <body class="admin-body">
@@ -88,6 +98,24 @@
       { href: '/mentorship/admin/vocation.html', icon: '<circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/>', title: 'Vocation & Life Pathways', desc: 'Stage distribution, backlog, engagement' },
     ];
 
+    // Mentees with no sign-in or activity (check-in, journal, goal, Vocation
+    // answer) for 30+ days. Worked out by admin-reports.js; dates only.
+    function quietHtml(stats) {
+      const q = stats && stats.quietMentees;
+      if (!q) return '';
+      const fmt = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const rows = q.list.map(m => `
+        <li class="ix-quiet-row">
+          <div>
+            <div class="ix-quiet-name">${escapeHtml(m.name)}</div>
+            <div class="ix-quiet-meta">${m.everActive ? 'Last active ' + fmt(m.lastActiveAt) : 'Never active since joining on ' + fmt(m.lastActiveAt)} · ${m.mentorName ? 'Mentor: ' + escapeHtml(m.mentorName) : 'No mentor yet'}</div>
+          </div>
+          <div class="ix-quiet-days">${m.daysQuiet} <small>days</small></div>
+        </li>`).join('');
+      return `<div class="ix-section-title">Gone Quiet</div>
+        <p class="ix-quiet-intro">Mentees with no sign-in or activity for ${q.days}+ days. Worth a check-in from their mentor, or a call to the family.</p>
+        ${q.list.length ? `<ul class="ix-quiet-list">${rows}</ul>` : '<p class="ix-quiet-none">Everyone has been active in the last ' + q.days + ' days.</p>'}`;
+    }
     function render(stats) {
       const content = $('content');
       const toolsHtml = TOOLS.map(t => `
@@ -104,9 +132,10 @@
           ${stat(stats.mentees.unassigned, 'Mentees awaiting a mentor', stats.mentees.unassigned > 0)}
           ${stat(stats.assignments.active, 'Active pairings')}
           ${stat(stats.helpRequests.new, 'New help requests', stats.helpRequests.new > 0)}
+          ${stats.quietMentees ? stat(stats.quietMentees.list.length, 'Mentees gone quiet', stats.quietMentees.list.length > 0) : ''}
         </div>` : '';
 
-      content.innerHTML = `${statsHtml}<div class="ix-section-title">Tools</div><div class="ix-tools-grid">${toolsHtml}</div>`;
+      content.innerHTML = `${statsHtml}${quietHtml(stats)}<div class="ix-section-title">Tools</div><div class="ix-tools-grid">${toolsHtml}</div>`;
     }
 
     (async () => {

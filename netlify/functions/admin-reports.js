@@ -3,6 +3,7 @@
 // same way as the other admin-* functions — cross-user counts require
 // bypassing RLS, which only service-role can do.
 const { getAdminClient, requireAdmin } = require('./_lib/adminAuth');
+const { findQuietMentees, QUIET_DAYS } = require('./_lib/quietMentees');
 
 async function listAllUsers(admin) {
   const users = [];
@@ -40,7 +41,7 @@ exports.handler = async (event) => {
   try {
     const [users, { data: activeAssignments, error: assignErr }] = await Promise.all([
       listAllUsers(admin),
-      admin.schema('mentorship').from('mentor_assignments').select('student_id').eq('status', 'active'),
+      admin.schema('mentorship').from('mentor_assignments').select('student_id, mentor_name').eq('status', 'active'),
     ]);
     if (assignErr) throw assignErr;
 
@@ -121,6 +122,21 @@ exports.handler = async (event) => {
     const menteeOveralls = (pulseRows || []).filter(r => r.reporter === 'mentee').map(r => Number(r.overall));
     const mentorOveralls = (pulseRows || []).filter(r => r.reporter === 'mentor').map(r => Number(r.overall));
 
+    // Gone-quiet mentees (added 2026-11-30): timestamps only, never content.
+    // Only rows from the last QUIET_DAYS+ window matter, but a mentee who has
+    // been quiet for months needs their older activity too, so read the
+    // timestamps in full; these tables are small.
+    const ACTIVITY = [
+      ['check_ins', 'created_at'], ['journal_entries', 'created_at'], ['goals', 'updated_at'],
+      ['vocation_reflections', 'updated_at'], ['vocation_stage_progress', 'updated_at'],
+    ];
+    const activityLists = await Promise.all(ACTIVITY.map(async ([table, col]) => {
+      const { data, error } = await admin.schema('mentorship').from(table).select('student_id, ' + col);
+      if (error) throw error;
+      return (data || []).map(row => ({ student_id: row.student_id, at: row[col] }));
+    }));
+    const quiet = findQuietMentees({ users, activity: activityLists.flat(), assignments: activeAssignments || [] });
+
     return {
       statusCode: 200,
       body: JSON.stringify({
@@ -130,6 +146,7 @@ exports.handler = async (event) => {
         sessions: { scheduled: sessionsScheduled, completed: sessionsCompleted, cancelled: sessionsCancelled },
         helpRequests: { new: hrNew, seen: hrSeen, resolved: hrResolved, urgentOpen: (hrUrgentNew || 0) + (hrUrgentSeen || 0) },
         engagement: { goals: goalsCount, checkIns: checkInsCount, journalEntries: journalCount },
+        quietMentees: { days: QUIET_DAYS, list: quiet },
         guardianConsent: { pending: gcPending, confirmed: gcConfirmed, missingRequest: gcMissing },
         mentorSafeguarding: { notStarted: sgNotStarted, inProgress: sgInProgress, passed: sgPassed, failed: sgFailed },
         wellbeing: {
