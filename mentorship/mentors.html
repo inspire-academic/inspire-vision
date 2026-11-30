@@ -111,11 +111,20 @@
             motivation,
           });
           if (appErr) console.warn('Could not create mentor_applications row (account was still created):', appErr);
+          // "Application received" email (2026-11-30) — best-effort; the
+          // function re-checks everything server-side and only ever emails
+          // this new account's own sign-up address, once.
+          fetch('/.netlify/functions/notify-mentor-application', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: data.user.id }),
+            keepalive: true,
+          }).catch(e => console.warn('Application email failed (non-fatal):', e));
         }
         // Mentor accounts never auto-redirect into mentor-portal — pending
         // review regardless of whether email confirmation is also required.
         form.style.display = 'none';
-        showMsg("Thank you! Your application is under review — we'll email you once it's approved. This usually takes a few days.", 'success');
+        showMsg("Thank you! Your application is under review. We've emailed you what happens next: sign in to complete your mentor training, and we'll email you again once you're approved. This usually takes a few days.", 'success');
       } catch (e) {
         console.warn('Mentor application failed:', e);
         showMsg('Something went wrong — please try again.', 'error');
