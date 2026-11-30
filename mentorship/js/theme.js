@@ -26,6 +26,7 @@
   // The one everyone starts on. Change this single value to change the default.
   var DEFAULT_THEME = 'clay';
   var KEY = 'iv-palette';
+  var HINT_KEY = 'iv-palette-hint-seen';
   var html = document.documentElement;
 
   function find(key) {
@@ -128,7 +129,37 @@
         if (sel) sel.focus();
       }
     }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); open(panel.hidden); });
+    // ── One-time "New: make it yours" hint ──
+    // Shown once per device, the first time someone lands on a page with the
+    // picker. Gone for good once they open the picker, pick a theme, or tap
+    // "Not now".
+    var hint = null;
+    function hintSeen() {
+      try { return !!(localStorage.getItem(HINT_KEY) || localStorage.getItem(KEY)); } catch (e) { return true; }
+    }
+    function dismissHint() {
+      try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {}
+      if (hint) { hint.remove(); hint = null; }
+      btn.classList.remove('theme-picker-new');
+    }
+    if (!hintSeen()) {
+      hint = document.createElement('div');
+      hint.className = 'theme-hint';
+      hint.id = 'themeHint';
+      hint.setAttribute('role', 'note');
+      hint.innerHTML = '<strong>New: make it yours</strong>'
+        + '<span>Pick the colours for your dashboard.</span>'
+        + '<div class="theme-hint-actions"><button type="button" class="theme-hint-show">Show me</button>'
+        + '<button type="button" class="theme-hint-later">Not now</button></div>';
+      hint.querySelector('.theme-hint-show').addEventListener('click', function (e) { e.stopPropagation(); dismissHint(); open(true); });
+      hint.querySelector('.theme-hint-later').addEventListener('click', function (e) { e.stopPropagation(); dismissHint(); btn.focus(); });
+      hint.addEventListener('click', function (e) { e.stopPropagation(); });
+      wrap.appendChild(hint);
+      btn.classList.add('theme-picker-new');
+    }
+    window.addEventListener('mentorship-theme-change', dismissHint);
+
+    btn.addEventListener('click', function (e) { e.stopPropagation(); dismissHint(); open(panel.hidden); });
     panel.addEventListener('click', function (e) { e.stopPropagation(); });
     document.addEventListener('click', function () { if (!panel.hidden) open(false); });
     document.addEventListener('keydown', function (e) {

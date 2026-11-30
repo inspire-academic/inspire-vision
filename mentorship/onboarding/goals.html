@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Set Your Goals</title>
@@ -72,7 +73,7 @@
       const list = document.getElementById('addedList');
       if (!addedGoals.length) { list.innerHTML = ''; return; }
       list.innerHTML = addedGoals.map(g => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; background:rgba(255,255,255,.04); border-radius:8px; margin-bottom:6px; font-size:13px">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; background:var(--card-bg2); border-radius:8px; margin-bottom:6px; font-size:13px">
           <span>${g.title}</span>
           <span style="color:var(--mentorship-gold); font-size:11px; font-weight:700">${CATEGORY_LABEL[g.category]}</span>
         </div>`).join('');
