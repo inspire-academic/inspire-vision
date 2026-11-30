@@ -117,3 +117,11 @@ test('admin dashboard shows the Gone Quiet list', async ({ page }) => {
   await expect(rows.nth(1)).toContainText('No mentor yet');
   await expect(page.locator('.ix-stat').filter({ hasText: 'Mentees gone quiet' })).toContainText('2');
 });
+
+test('test accounts are left off the Gone Quiet list; real names containing "test" are not', () => {
+  const { isTestAccount } = require('../netlify/functions/_lib/quietMentees');
+  for (const n of ['Claude Test Minor', 'E2E Test Mentee', 'Eric_Test Live_Mentee_01']) expect(isTestAccount(n)).toBe(true);
+  for (const n of ['Nathan John', 'Testimony Boateng', 'Contessa Mensah']) expect(isTestAccount(n)).toBe(false);
+  const users = [mentee('t', { last_sign_in_at: daysAgo(90), user_metadata: { mentorship_role: 'mentee', full_name: 'Claude Test Student' } }), mentee('r', { last_sign_in_at: daysAgo(90) })];
+  expect(findQuietMentees({ users, now: NOW }).map(m => m.id)).toEqual(['r']);
+});

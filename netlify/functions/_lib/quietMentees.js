@@ -9,9 +9,13 @@
 //
 // Only timestamps are read, never the content of journals, check-ins or
 // answers. Pure function, so it's tested without a database
-// (tests/admin-quiet-mentees.spec.js).
+// (tests/mentorship-change-password-and-quiet.spec.js).
 const QUIET_DAYS = 30;
 const DAY = 24 * 60 * 60 * 1000;
+// Test accounts ("Claude Test Mentee", "E2E Test Mentee", "Eric_Test Live_Mentee_01")
+// are left off the list so it only shows real young people. Eric's call, 2026-11-30.
+const TEST_NAME = /(^|[^a-z])(test|e2e)([^a-z]|$)/i;
+const isTestAccount = name => TEST_NAME.test(name || '');
 
 function latest(...isoDates) {
   let best = 0;
@@ -30,7 +34,7 @@ function findQuietMentees({ users, activity = [], assignments = [], now = Date.n
   const mentorOf = new Map(assignments.map(a => [a.student_id, a.mentor_name]));
   const cutoff = now - days * DAY;
   return users
-    .filter(u => u.user_metadata && u.user_metadata.mentorship_role === 'mentee')
+    .filter(u => u.user_metadata && u.user_metadata.mentorship_role === 'mentee' && !isTestAccount(u.user_metadata.full_name))
     .map(u => {
       // Never active at all: fall back to when the account was made, so a
       // brand-new sign-up isn't flagged on day one.
@@ -48,4 +52,4 @@ function findQuietMentees({ users, activity = [], assignments = [], now = Date.n
     .sort((a, b) => b.daysQuiet - a.daysQuiet);
 }
 
-module.exports = { findQuietMentees, QUIET_DAYS };
+module.exports = { findQuietMentees, isTestAccount, QUIET_DAYS };
