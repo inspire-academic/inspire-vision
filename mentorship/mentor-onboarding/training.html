@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/mentorship/js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspire Mentorship | Mentor Training</title>
@@ -13,7 +14,7 @@
   <link rel="stylesheet" href="/mentorship/css/mentorship.css">
   <style>
     body.admin-body { padding: 48px 20px 80px; }
-    .mt-intro { font-size: 14px; color: rgba(245,241,234,.7); max-width: 62ch; margin-bottom: 24px; line-height: 1.6; }
+    .mt-intro { font-size: 14px; color: var(--text-muted); max-width: 62ch; margin-bottom: 24px; line-height: 1.6; }
     .mt-progress-card { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
     .mt-progress-count { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; white-space: nowrap; }
     .mt-done-banner {
@@ -25,18 +26,21 @@
     .module-num { font-family: 'Fraunces', serif; font-size: 13px; font-weight: 700; color: var(--mentorship-gold); margin-right: 10px; }
     .module-body { margin-top: 14px; display: none; }
     .module-card.open .module-body { display: block; }
-    .module-text { font-size: 14px; color: rgba(245,241,234,.75); line-height: 1.65; white-space: pre-line; margin-bottom: 16px; }
+    .module-text { font-size: 14px; color: var(--text-muted); line-height: 1.65; white-space: pre-line; margin-bottom: 16px; }
     .module-chevron { transition: transform .15s; opacity: .5; }
     .module-card.open .module-chevron { transform: rotate(90deg); }
     .module-check { background: var(--card-bg2, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
     .module-check-q { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-    .module-check-opt { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.5; padding: 6px 0; cursor: pointer; color: rgba(245,241,234,.85); }
+    .module-check-opt { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.5; padding: 6px 0; cursor: pointer; color: var(--text); }
     .module-check-opt input { margin-top: 3px; }
     .module-check-feedback { font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
     .module-check-feedback.show { display: block; }
     .module-check-feedback.wrong { color: #fca5a5; }
     .module-check-feedback.right { color: #86efac; }
-    .list-card-btn.primary:disabled { background: var(--card-bg2, rgba(255,255,255,.08)); border-color: var(--border, rgba(255,255,255,.12)); color: rgba(245,241,234,.4); cursor: not-allowed; }
+    /* Light themes: the pale green/red above are for the dark theme */
+    html[data-theme="light"] :is(.mt-done-banner, .module-check-feedback.right) { color: #1F7A45; }
+    html[data-theme="light"] .module-check-feedback.wrong { color: #B42318; }
+    .list-card-btn.primary:disabled { background: var(--card-bg2, rgba(255,255,255,.08)); border-color: var(--border, rgba(255,255,255,.12)); color: var(--text-soft); cursor: not-allowed; }
   </style>
 </head>
 <body class="admin-body">
