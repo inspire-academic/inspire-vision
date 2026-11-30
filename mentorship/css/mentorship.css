@@ -690,6 +690,7 @@ body.auth-body {
       transition: background var(--transition);
     }
     .topbar-dropdown-item:hover { background: var(--card-bg2) }
+    a.topbar-dropdown-item { text-decoration: none; box-sizing: border-box }
 
     /* ── CONTENT ─────────────────────────────────────────────── */
     /* Side padding added 2026-11-29: every sub-page (Goals, Journal, the
