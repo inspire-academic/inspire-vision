@@ -22,6 +22,69 @@
 // mentee's name and email and can grant mentor access to minors, so it
 // is not something to leave open.
 const { getAdminClient, requireAdmin } = require('./_lib/adminAuth');
+const { Resend } = require('resend');
+
+// Approval email (added 2026-11-30). Before this, approving a mentor told
+// them nothing — a real applicant finished training, was approved five
+// days later, and was left "awaiting to hear from us". Pure + exported so
+// tests/admin-mentors-approval-email.spec.js can check it without Resend.
+const escapeHtml = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function buildApprovalEmail({ fullName }) {
+  const first = escapeHtml((fullName || '').trim().split(/s+/)[0] || 'there');
+  return {
+    subject: 'You’re approved as an Inspire mentor',
+    html: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: #0A1628; color: white; padding: 24px 20px; border-radius: 8px 8px 0 0; }
+    .header .tag { display:inline-block; background:#B85C1A; color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:8px; }
+    .content { background: #fff; padding: 24px 20px; border: 1px solid #eee; border-top: none; border-radius: 0 0 8px 8px; }
+    .meta { color: #666; font-size: 13px; }
+    .cta { display:inline-block; margin-top:8px; background:#B85C1A; color:#fff !important; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="tag">Inspire Mentorship</div>
+      <div style="font-size:20px; font-weight:700">Welcome aboard, ${first}</div>
+    </div>
+    <div class="content">
+      <p>Thank you for completing your mentor training. Your application has been reviewed and <strong>you’re approved as an Inspire mentor</strong>.</p>
+      <p>What happens next: we’ll confirm your safeguarding check with you, then pair you with a mentee. You’ll see them in your Mentor Portal as soon as that happens.</p>
+      <a class="cta" href="https://www.inspirevision.org/mentorship/mentor-portal/index.html">Open your Mentor Portal</a>
+      <p class="meta" style="margin-top:20px">Questions? Just reply to the person who invited you, or contact the Inspire team.</p>
+    </div>
+  </div>
+</body>
+</html>`,
+  };
+}
+
+// Best-effort: the approval itself is already saved when this runs, so a
+// missing key or a Resend error is logged, never surfaced as a failure.
+async function sendApprovalEmail(user) {
+  if (!process.env.RESEND_API_KEY || !user?.email) return { sent: false };
+  try {
+    const email = buildApprovalEmail({ fullName: user.user_metadata?.full_name });
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+      from: 'Inspire Mentorship <noreply@inspireacademic.org>', // same verified domain as the notify-* functions
+      to: user.email,
+      subject: email.subject,
+      html: email.html,
+    });
+    if (error) throw error;
+    return { sent: true };
+  } catch (e) {
+    console.error('Mentor approval email failed (approval still saved):', e);
+    return { sent: false };
+  }
+}
 
 // Source of truth for what "mentor training" means, mirrored in
 // mentor-onboarding/training.html (see that file's own comment on this
@@ -169,7 +232,8 @@ exports.handler = async (event) => {
       });
       if (appErr) return { statusCode: 500, body: JSON.stringify({ error: appErr.message }) };
 
-      return { statusCode: 200, body: JSON.stringify({ ok: true }) };
+      const emailed = action === 'approve' ? (await sendApprovalEmail(existing.user)).sent : false;
+      return { statusCode: 200, body: JSON.stringify({ ok: true, emailed }) };
     }
 
     return { statusCode: 400, body: JSON.stringify({ error: 'Unknown action' }) };
@@ -178,3 +242,5 @@ exports.handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: error.message }) };
   }
 };
+
+exports.buildApprovalEmail = buildApprovalEmail;

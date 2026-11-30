@@ -11,3 +11,7 @@ playwright-report
 # Saved login sessions for the Vocation & Life Pathways specs — real
 # Supabase session tokens, must never be committed.
 tests/.auth
+
+# Vocation & Life Pathways design reference packs (mockups/zip supplied
+# for the build) - kept locally for reference, not shipped to the site.
+mentorship/Inspire_Vocation_Life_Pathways_UI_Reference_Pack*

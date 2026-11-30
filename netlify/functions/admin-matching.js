@@ -21,6 +21,14 @@ async function listAllUsers(admin) {
   return users;
 }
 
+// Why a mentor may not be paired yet, or null if they can be. Pure and
+// exported for tests/admin-matching-safeguarding-gate.spec.js.
+function mentorPairingBlockReason({ applicationStatus, safeguardingStatus }) {
+  if (applicationStatus !== 'approved') return 'This mentor hasn’t been approved yet — approve them in Admin → Mentors first.';
+  if (safeguardingStatus !== 'passed') return 'This mentor’s safeguarding check (DBS etc.) isn’t recorded as passed yet — record it in Admin → Mentors before pairing them with a mentee.';
+  return null;
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' };
@@ -40,15 +48,18 @@ exports.handler = async (event) => {
     const VALID_CLOSURE_REASONS = ['completed_term', 'rematched', 'mentee_moved', 'mentor_stepped_down', 'not_a_good_fit', 'safeguarding_concern', 'other'];
 
     if (action === 'list') {
-      const [users, { data: assignments, error: assignErr }, { data: applications, error: appErr }, { data: consents, error: consentErr }] = await Promise.all([
+      const [users, { data: assignments, error: assignErr }, { data: applications, error: appErr }, { data: consents, error: consentErr }, { data: sgChecks, error: sgErr }] = await Promise.all([
         listAllUsers(admin),
         admin.schema('mentorship').from('mentor_assignments').select('*').eq('status', 'active'),
         admin.schema('mentorship').from('mentor_applications').select('mentor_id').eq('status', 'approved'),
         admin.schema('mentorship').from('guardian_consents').select('student_id, status'),
+        admin.schema('mentorship').from('mentor_safeguarding_checks').select('mentor_id, status'),
       ]);
       if (assignErr) throw assignErr;
       if (appErr) throw appErr;
       if (consentErr) throw consentErr;
+      if (sgErr) throw sgErr;
+      const safeguardingByMentor = new Map((sgChecks || []).map(c => [c.mentor_id, c.status]));
 
       // Match-health — from the "Twelve Months" research pass: the
       // highest-leverage admin view found across every platform studied
@@ -106,6 +117,8 @@ exports.handler = async (event) => {
           full_name: u.user_metadata?.full_name || '',
           motivation: u.user_metadata?.mentor_motivation || '',
           active_caseload: caseloadByMentor.get(u.id) || 0,
+          // Shown in the picker; enforced server-side in "assign" below.
+          safeguarding_status: safeguardingByMentor.get(u.id) || 'not_started',
         }));
       // Surfaced so admin/matching.html can flag an unconfirmed minor in
       // the picker before hitting the hard server-side gate below — see
@@ -156,6 +169,21 @@ exports.handler = async (event) => {
       ]);
       if (mentorErr || !mentorData?.user) return { statusCode: 404, body: JSON.stringify({ error: 'Mentor not found' }) };
       if (studentErr || !studentData?.user) return { statusCode: 404, body: JSON.stringify({ error: 'Mentee not found' }) };
+
+      // Hard gate (added 2026-11-30): a mentor can only be paired once
+      // they're approved AND an admin has recorded their safeguarding check
+      // (DBS etc.) as passed in admin/mentors.html. Before this, Matching
+      // would pair any account with no check on record — including with
+      // an under-18 mentee. Checked server-side here; the picker badge in
+      // admin/matching.html is only a heads-up.
+      const [{ data: mentorApp, error: mentorAppErr }, { data: sgCheck, error: sgCheckErr }] = await Promise.all([
+        admin.schema('mentorship').from('mentor_applications').select('status').eq('mentor_id', mentorId).maybeSingle(),
+        admin.schema('mentorship').from('mentor_safeguarding_checks').select('status').eq('mentor_id', mentorId).maybeSingle(),
+      ]);
+      if (mentorAppErr) throw mentorAppErr;
+      if (sgCheckErr) throw sgCheckErr;
+      const gate = mentorPairingBlockReason({ applicationStatus: mentorApp?.status, safeguardingStatus: sgCheck?.status });
+      if (gate) return { statusCode: 403, body: JSON.stringify({ error: gate }) };
 
       // Hard safeguarding gate: an under-18 mentee cannot be paired with a
       // mentor until their guardian has confirmed via the emailed link
@@ -220,3 +248,5 @@ exports.handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: error.message }) };
   }
 };
+
+exports.mentorPairingBlockReason = mentorPairingBlockReason;
