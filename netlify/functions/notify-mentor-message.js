@@ -15,6 +15,7 @@
 const { Resend } = require('resend');
 const { createClient } = require('@supabase/supabase-js');
 const { getAdminClient } = require('./_lib/adminAuth');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 const SUPABASE_URL = 'https://ygtsrdwoikqnrbexjrtl.supabase.co';
 // Same public anon/publishable key already hardcoded client-side in
@@ -79,7 +80,8 @@ exports.handler = async (event) => {
     const { data, error } = await resend.emails.send({
       // Resend's plan only covers one verified sending domain, already
       // used by inspireacademic.org — same as notify-help-request.js.
-      from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+      from: MENTORSHIP_FROM,
+      reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
       to: student.email,
       subject: `💬 ${mentorName} sent you a message`,
       html: `

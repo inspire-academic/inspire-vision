@@ -23,6 +23,7 @@
 const { Resend } = require('resend');
 const { createClient } = require('@supabase/supabase-js');
 const crypto = require('crypto');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 const SUPABASE_URL = 'https://ygtsrdwoikqnrbexjrtl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_XxmrO4J18iyQ1Srub73BhQ_FBhd8mXR';
@@ -76,7 +77,8 @@ exports.handler = async (event) => {
 
     const resend = new Resend(process.env.RESEND_API_KEY);
     const { data, error } = await resend.emails.send({
-      from: 'Inspire Mentorship <noreply@inspireacademic.org>',
+      from: MENTORSHIP_FROM,
+      reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
       to: row.guardian_email,
       subject: `Reminder: please confirm — ${studentName} has joined Inspire Mentorship`,
       html: `

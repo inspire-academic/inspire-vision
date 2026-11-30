@@ -23,6 +23,7 @@
 // is not something to leave open.
 const { getAdminClient, requireAdmin } = require('./_lib/adminAuth');
 const { Resend } = require('resend');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
 
 // Approval email (added 2026-11-30). Before this, approving a mentor told
 // them nothing — a real applicant finished training, was approved five
@@ -73,7 +74,8 @@ async function sendApprovalEmail(user) {
   try {
     const email = buildApprovalEmail({ fullName: user.user_metadata?.full_name });
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-      from: 'Inspire Mentorship <noreply@inspireacademic.org>', // same verified domain as the notify-* functions
+      from: MENTORSHIP_FROM, // same verified domain as the notify-* functions
+      reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
       to: user.email,
       subject: email.subject,
       html: email.html,
