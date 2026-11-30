@@ -95,6 +95,22 @@ window.markStageReadyForReview = async function markStageReadyForReview(dbClient
   const { error } = await dbClient.schema('mentorship').from('vocation_stage_progress')
     .update({ status: 'ready_for_review', marked_ready_at: now, updated_at: now })
     .eq('student_id', studentId).eq('stage', stage);
+  // Best-effort email to the assigned mentor (2026-11-30) — before this
+  // nothing told them a stage was waiting. Never blocks or fails the
+  // mark-ready itself; the function re-checks everything server-side.
+  if (!error) {
+    try {
+      const { data: { session } } = await dbClient.auth.getSession();
+      if (session?.access_token) {
+        fetch('/.netlify/functions/notify-stage-ready', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ stage }),
+          keepalive: true,
+        }).catch(e => console.warn('Stage-ready email notify failed (non-fatal):', e));
+      }
+    } catch (e) { console.warn('Stage-ready email notify failed (non-fatal):', e); }
+  }
   return { error };
 };
 
@@ -138,9 +154,11 @@ function vocationSaveStatusEl() {
   el.id = 'vocSaveStatus';
   el.setAttribute('role', 'status');
   el.setAttribute('aria-live', 'polite');
-  el.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:1000;padding:8px 14px;border-radius:999px;'
-    + 'font-size:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .3s;opacity:0;pointer-events:none;'
-    + 'background:var(--card-bg, #221d18);color:var(--text, #F5F1EA);border:1px solid var(--border, rgba(255,255,255,.12));';
+  // Solid colours (not the theme's translucent --card-bg) so page text
+  // never shows through it, and capped width so it wraps on phones.
+  el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:1000;max-width:calc(100vw - 24px);padding:8px 14px;border-radius:16px;'
+    + 'font-size:12px;font-weight:700;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.4);transition:opacity .3s;opacity:0;pointer-events:none;'
+    + 'background:#2a2119;color:#F5F1EA;border:1px solid rgba(255,255,255,.16);';
   document.body.appendChild(el);
   return el;
 }
@@ -175,10 +193,10 @@ function refreshVocationSaveStatus() {
     el.style.borderColor = '#f87171'; el.style.color = '#fca5a5'; el.style.opacity = '1';
   } else if (busy) {
     el.textContent = 'Saving…';
-    el.style.borderColor = ''; el.style.color = ''; el.style.opacity = '1';
+    el.style.borderColor = 'rgba(255,255,255,.16)'; el.style.color = '#F5F1EA'; el.style.opacity = '1';
   } else {
     el.textContent = 'All changes saved ✓';
-    el.style.borderColor = ''; el.style.color = '';
+    el.style.borderColor = 'rgba(255,255,255,.16)'; el.style.color = '#F5F1EA';
     vocationSavedHideTimer = setTimeout(() => { el.style.opacity = '0'; }, 2500);
   }
 }
@@ -302,7 +320,7 @@ window.vocationToast = function vocationToast(text) {
     el.setAttribute('role', 'alert');
     el.style.cssText = 'position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:1001;max-width:min(560px,calc(100vw - 32px));'
       + 'padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.3);'
-      + 'background:var(--card-bg, #221d18);color:#fca5a5;border:1px solid #f87171;transition:opacity .3s;';
+      + 'background:#2a2119;color:#fca5a5;border:1px solid #f87171;transition:opacity .3s;';
     document.body.appendChild(el);
   }
   el.textContent = text;
