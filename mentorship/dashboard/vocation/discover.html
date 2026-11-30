@@ -246,6 +246,7 @@
 
 <script src="/assets/supabase.js"></script>
 <script src="/mentorship/js/vocation-stage.js"></script>
+<script src="/mentorship/js/vocation-discover-content.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const escapeHtml = s => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
@@ -261,50 +262,10 @@
   // ── Section content (a representative MVP set from the brief's much
   // longer suggested lists — easy to extend, not exhaustive by design,
   // per the "don't overload with dozens of questions at once" direction).
-  const ALIVE_STATEMENTS = [
-    'I enjoy solving problems with a clear answer.',
-    'I like making, fixing or improving physical things.',
-    'I enjoy explaining difficult ideas to others.',
-    'I like taking the lead when a group is stuck.',
-    'I lose track of time when I’m deep in a creative project.',
-    'I enjoy investigating how something actually works.',
-  ];
-  const STRENGTH_AREAS = [
-    'Analytical reasoning', 'Numerical ability', 'Verbal communication', 'Spatial reasoning',
-    'Practical / mechanical ability', 'Creativity', 'Scientific curiosity', 'Problem solving',
-    'Organisation & attention to detail', 'Interpersonal sensitivity', 'Teaching / explaining',
-    'Persuasion', 'Leadership', 'Entrepreneurship', 'Persistence', 'Craftsmanship',
-    'Systems thinking', 'Technology confidence', 'Visual / design ability',
-  ];
-  const VALUE_ITEMS = [
-    'Financial security', 'Helping others', 'Creativity', 'Intellectual challenge', 'Independence',
-    'Stability', 'Flexibility', 'Family time', 'Leadership', 'Craftsmanship & mastery',
-    'Community impact', 'Faithfulness / integrity', 'Lifelong learning',
-  ];
-  const ENVIRONMENT_PAIRS = [
-    ['Indoors', 'Outdoors'], ['Desk-based', 'Physically active'], ['Predictable', 'Varied'],
-    ['Structured', 'Autonomous'], ['Individual work', 'Team work'], ['Practical', 'Theoretical'],
-    ['Leading', 'Supporting'], ['Fast-paced', 'Deep focus'],
-  ];
-  const HARD_THINGS = [
-    'Years of formal study', 'Physical work', 'Early starts', 'Carrying real responsibility',
-    'Living with uncertainty', 'Competition', 'Public speaking', 'Repeated practice to build mastery',
-    'Long projects with delayed reward', 'Starting at the bottom and working up',
-  ];
-  const CHARACTER_QUALITIES = [
-    'Reliability', 'Discipline', 'Courage', 'Patience', 'Humility', 'Honesty',
-    'Teachability', 'Resilience', 'Initiative', 'Self-control', 'Compassion', 'Consistency',
-  ];
-
-  const SECTIONS = [
-    { key: 'discover.alive', num: '01', title: 'What Makes Me Come Alive?', sub: 'Rate each statement from real experience — not who you think you ought to be.' },
-    { key: 'discover.strengths', num: '02', title: 'Strengths & Evidence', sub: 'Self-report is a starting point, not proof. Attach real evidence where you can.' },
-    { key: 'discover.nominees', num: '03', title: 'What Do Other People See In Me?', sub: 'Ask 2-3 trusted people, then record what you heard back.' },
-    { key: 'discover.values', num: '04', title: 'Values', sub: 'Drag to rank what matters most to you right now — there are no wrong answers.' },
-    { key: 'discover.environment', num: '05', title: 'Preferred Working Environment', sub: 'Slide toward whichever side feels closer to true for you.' },
-    { key: 'discover.hard_things', num: '06', title: 'The Hard Things I Am Willing To Do', sub: 'Every meaningful path contains difficulty. What kind feels worth enduring?' },
-    { key: 'discover.character', num: '07', title: 'Character & Formation', sub: 'What kind of person must I become to carry the future I want?' },
-  ];
+  // Question content lives in /mentorship/js/vocation-discover-content.js so
+  // the mentor's journey review labels saved answers from the SAME lists
+  // (ratings are stored by position). See that file before editing.
+  const { ALIVE_STATEMENTS, STRENGTH_AREAS, VALUE_ITEMS, ENVIRONMENT_PAIRS, HARD_THINGS, CHARACTER_QUALITIES, SECTIONS } = window.VOCATION_DISCOVER;
 
   // getPayload(key, factory) — lazily creates and CACHES the default payload
   // into `reflections`, so every render()/wire() call for a not-yet-answered
