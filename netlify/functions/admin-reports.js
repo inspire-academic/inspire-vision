@@ -4,6 +4,7 @@
 // bypassing RLS, which only service-role can do.
 const { getAdminClient, requireAdmin } = require('./_lib/adminAuth');
 const { findQuietMentees, QUIET_DAYS } = require('./_lib/quietMentees');
+const { fetchMenteeActivity } = require('./_lib/menteeActivity');
 
 async function listAllUsers(admin) {
   const users = [];
@@ -123,19 +124,7 @@ exports.handler = async (event) => {
     const mentorOveralls = (pulseRows || []).filter(r => r.reporter === 'mentor').map(r => Number(r.overall));
 
     // Gone-quiet mentees (added 2026-11-30): timestamps only, never content.
-    // Only rows from the last QUIET_DAYS+ window matter, but a mentee who has
-    // been quiet for months needs their older activity too, so read the
-    // timestamps in full; these tables are small.
-    const ACTIVITY = [
-      ['check_ins', 'created_at'], ['journal_entries', 'created_at'], ['goals', 'updated_at'],
-      ['vocation_reflections', 'updated_at'], ['vocation_stage_progress', 'updated_at'],
-    ];
-    const activityLists = await Promise.all(ACTIVITY.map(async ([table, col]) => {
-      const { data, error } = await admin.schema('mentorship').from(table).select('student_id, ' + col);
-      if (error) throw error;
-      return (data || []).map(row => ({ student_id: row.student_id, at: row[col] }));
-    }));
-    const quiet = findQuietMentees({ users, activity: activityLists.flat(), assignments: activeAssignments || [] });
+    const quiet = findQuietMentees({ users, activity: await fetchMenteeActivity(admin), assignments: activeAssignments || [] });
 
     return {
       statusCode: 200,

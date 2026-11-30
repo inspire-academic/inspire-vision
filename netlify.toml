@@ -8,6 +8,11 @@ functions = "netlify/functions"
 [functions."notify-mentor-staleness"]
   schedule = "0 8 * * 1"
 
+# Weekly Mentorship summary to the programme lead (Mondays 07:00 UTC, an
+# hour before the mentor emails) — see the function's header comment.
+[functions."notify-admin-weekly"]
+  schedule = "0 7 * * 1"
+
 # Children's Service: after-class summary email to parents. Runs every 10 minutes on the
 # PUBLISHED deploy only, and does NOTHING unless the env var CS_CLASS_SUMMARIES is set to
 # "on" — see the function's own header comment for every safeguard.
