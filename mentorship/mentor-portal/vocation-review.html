@@ -38,6 +38,45 @@
     .voc-textarea { min-height: 90px; resize: vertical; }
     .voc-note-item { padding: 12px; background: var(--card-bg2, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 10px; margin-bottom: 10px; }
     .voc-note-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+
+    /* ── Mentee answers (Discover / Test / Reflections & Prep tabs) ── */
+    .voc-d-summary { font-size: 13px; color: var(--text-muted, rgba(245,241,234,.75)); margin-bottom: 16px; }
+    .voc-d-summary strong { color: var(--text, #F5F1EA); }
+    .voc-d-block { padding: 18px 0; border-bottom: 1px solid var(--border, rgba(255,255,255,.08)); }
+    .voc-d-block:first-child { padding-top: 4px; }
+    .voc-d-block:last-child { border-bottom: none; padding-bottom: 0; }
+    .voc-d-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .voc-d-title { font-size: 15px; font-weight: 800; color: var(--text, #F5F1EA); }
+    .voc-d-title span { color: var(--mentorship-gold); font-family: 'Fraunces', serif; margin-right: 8px; }
+    .voc-d-saved { font-size: 11px; color: var(--text-soft, rgba(245,241,234,.5)); }
+    .voc-d-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--text-soft, rgba(245,241,234,.55)); margin: 12px 0 6px; }
+    .voc-d-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 7px 0; font-size: 13px; color: var(--text-muted, rgba(245,241,234,.8)); border-bottom: 1px dashed var(--border, rgba(255,255,255,.06)); }
+    .voc-d-row:last-child { border-bottom: none; }
+    .voc-d-row.high { color: var(--text, #F5F1EA); font-weight: 700; }
+    .voc-d-rating { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .voc-d-dots { display: inline-flex; gap: 4px; }
+    .voc-d-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--border-md, rgba(255,255,255,.25)); display: inline-block; }
+    .voc-d-dots i.on { background: var(--mentorship-gold); border-color: var(--mentorship-gold); }
+    .voc-d-score { font-size: 12px; font-weight: 700; min-width: 26px; text-align: right; }
+    .voc-d-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .voc-d-chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--gold-dim, rgba(184,92,26,.15)); color: var(--text, #F5F1EA); border: 1px solid rgba(184,92,26,.35); }
+    .voc-d-env { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; color: var(--text-soft, rgba(245,241,234,.5)); }
+    .voc-d-env span:first-child { text-align: right; }
+    .voc-d-env .picked { color: var(--text, #F5F1EA); font-weight: 800; }
+    .voc-d-env .vs { font-size: 11px; opacity: .6; }
+    .voc-d-ranked { margin: 0; padding-left: 22px; font-size: 13px; color: var(--text-muted, rgba(245,241,234,.8)); line-height: 1.9; }
+    .voc-d-ranked li:nth-child(-n+3) { color: var(--text, #F5F1EA); font-weight: 700; }
+    .voc-d-quote { white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: var(--text, #F5F1EA); background: var(--card-bg2, rgba(255,255,255,.04)); border-left: 3px solid var(--mentorship-gold); padding: 10px 14px; border-radius: 6px; }
+    .voc-d-entry { padding: 12px 14px; background: var(--card-bg2, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 10px; margin-bottom: 10px; font-size: 13px; color: var(--text-muted, rgba(245,241,234,.8)); line-height: 1.55; }
+    .voc-d-entry strong { color: var(--text, #F5F1EA); }
+    .voc-d-entry .voc-d-field { margin-top: 6px; white-space: pre-wrap; }
+    .voc-d-entry .voc-d-field b { color: var(--text-soft, rgba(245,241,234,.6)); font-weight: 700; }
+    .voc-talk { background: linear-gradient(135deg, rgba(184,92,26,.16), rgba(184,92,26,.04)); border: 1px solid rgba(184,92,26,.3); border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; }
+    .voc-talk-title { font-size: 13px; font-weight: 800; color: var(--text, #F5F1EA); margin-bottom: 2px; }
+    .voc-talk-sub { font-size: 12px; color: var(--text-soft, rgba(245,241,234,.55)); margin-bottom: 10px; }
+    .voc-talk ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted, rgba(245,241,234,.85)); line-height: 1.7; }
+    .voc-talk li strong { color: var(--text, #F5F1EA); }
+    .voc-load-error { font-size: 13px; color: #f87171; }
   </style>
 </head>
 <body>
@@ -125,13 +164,17 @@
         <div class="card voc-stat-card"><div class="card-label">Programme Readiness</div><div class="card-title" id="statReadiness">0%</div></div>
         <div class="card voc-stat-card"><div class="card-label">Evidence Items</div><div class="card-title" id="statEvidence">0</div></div>
         <div class="card voc-stat-card"><div class="card-label">Active Hypotheses</div><div class="card-title" id="statHypotheses">0</div></div>
+        <div class="card voc-stat-card"><div class="card-label">Discover Answered</div><div class="card-title" id="statDiscover">0/7</div></div>
       </div>
 
       <div class="mp-tabs" id="tabs">
         <button class="mp-tab active" data-tab="overview">Overview</button>
+        <button class="mp-tab" data-tab="discover">Discover Answers</button>
         <button class="mp-tab" data-tab="statement">Working Statement</button>
         <button class="mp-tab" data-tab="evidence">Evidence & Interests</button>
+        <button class="mp-tab" data-tab="test">Test Logs</button>
         <button class="mp-tab" data-tab="hypotheses">Hypotheses & Plan</button>
+        <button class="mp-tab" data-tab="reflections">Reflections & Prep</button>
         <button class="mp-tab" data-tab="notes">Notes & Sharing</button>
       </div>
 
@@ -139,6 +182,53 @@
         <div class="card">
           <div class="card-label">Stage-by-Stage Status</div>
           <div id="stageList" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="mp-section" id="section-discover">
+        <div class="voc-talk" id="discoverTalk" style="display:none">
+          <div class="voc-talk-title">Worth talking about</div>
+          <div class="voc-talk-sub">Pulled straight from their answers below — a starting point for your conversation, not a conclusion.</div>
+          <ul id="discoverTalkList"></ul>
+        </div>
+        <div class="card">
+          <div class="card-label">Stage 1 · Discover — what they answered</div>
+          <div class="voc-d-summary" id="discoverSummary" style="margin-top:8px"></div>
+          <div id="discoverBlocks"></div>
+        </div>
+      </div>
+
+      <div class="mp-section" id="section-test">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-label">Conversations with people in the field</div>
+          <div id="testConversations" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-label">Workplace exposure</div>
+          <div id="testExposures" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Experiments</div>
+          <div id="testExperiments" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="mp-section" id="section-reflections">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-label">Discern — calling &amp; vocation reflection</div>
+          <div id="reflCalling" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-label">Design — the 10-year life conversation</div>
+          <div id="reflTenYear" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-label">Present — preparation</div>
+          <div id="reflPrep" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Review history</div>
+          <div id="reflReviews" style="margin-top:10px"></div>
         </div>
       </div>
 
@@ -239,6 +329,7 @@
   })();
 </script>
 <script src="/assets/supabase.js"></script>
+<script src="/mentorship/js/vocation-discover-content.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const escapeHtml = s => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
@@ -334,6 +425,174 @@
     $('planList').innerHTML = html;
   }
 
+  // ── Mentee answers (added 2026-11-29) ─────────────────────────────
+  // Mentors previously had no way to read what a mentee wrote in Discover
+  // (or Test logs / Discern / Design / Present prep) — only stage statuses
+  // and a few summary lists. Everything below is read-only.
+  //
+  // Each renderer gets {data, error}. A load error is shown as an error,
+  // never as "Not answered yet", so a mentor is never told a mentee did
+  // nothing when the page simply couldn't load it.
+  const LOAD_ERROR = '<div class="voc-load-error">Couldn’t load this just now — reload the page to try again.</div>';
+  const NOT_ANSWERED = '<div class="voc-empty">Not answered yet.</div>';
+
+  function ratingHtml(score) {
+    const n = Number(score) || 0;
+    return `<span class="voc-d-rating"><span class="voc-d-dots" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span class="voc-d-score">${n ? `${n}/5` : '—'}</span></span>`;
+  }
+  const chipsHtml = items => `<div class="voc-d-chips">${items.map(t => `<span class="voc-d-chip">${escapeHtml(t)}</span>`).join('')}</div>`;
+  const quoteHtml = text => `<div class="voc-d-quote">${escapeHtml(text)}</div>`;
+  const field = (label, value) => (value ? `<div class="voc-d-field"><b>${escapeHtml(label)}:</b> ${escapeHtml(value)}</div>` : '');
+  const nonEmpty = obj => obj && typeof obj === 'object' && Object.keys(obj).length > 0;
+
+  // safeRender(targetId, fn) — one section failing to render must not take
+  // down the whole page (the init catch below bounces to the mentee list).
+  function safeRender(targetId, fn) {
+    try { fn(); } catch (e) {
+      console.warn(`Render failed for #${targetId}:`, e);
+      const el = $(targetId); if (el) el.innerHTML = '<div class="voc-load-error">Couldn’t display this section.</div>';
+    }
+  }
+
+  function renderDiscover(reflectionsRes, evidenceRes, nomineesRes) {
+    const D = window.VOCATION_DISCOVER;
+    if (reflectionsRes.error) {
+      $('discoverSummary').innerHTML = LOAD_ERROR;
+      $('discoverBlocks').innerHTML = '';
+      $('statDiscover').textContent = '—';
+      return;
+    }
+    const byKey = Object.fromEntries((reflectionsRes.data || []).filter(r => r.section_key.startsWith('discover.')).map(r => [r.section_key, r]));
+    const payload = key => byKey[key]?.payload || null;
+    const savedOn = key => (byKey[key] ? `<span class="voc-d-saved">Saved ${fmtDate(byKey[key].updated_at)}</span>` : '');
+    const evidence = (evidenceRes.data || []).filter(e => e.section_key === 'discover.strengths');
+    const nominees = nomineesRes.data || [];
+
+    const alive = payload('discover.alive');
+    const strengths = payload('discover.strengths');
+    const values = payload('discover.values');
+    const env = payload('discover.environment');
+    const hard = payload('discover.hard_things');
+    const character = payload('discover.character');
+
+    const answered = {
+      'discover.alive': nonEmpty(alive?.ratings) || !!alive?.notes?.trim(),
+      'discover.strengths': (strengths?.selected?.length > 0) || evidence.length > 0,
+      'discover.nominees': nominees.length > 0,
+      // Values is pre-filled with a default order on the mentee's screen, so
+      // only an actually saved row counts as their answer.
+      'discover.values': !!byKey['discover.values'] && Array.isArray(values?.ranked) && values.ranked.length > 0,
+      'discover.environment': nonEmpty(env?.picks),
+      'discover.hard_things': nonEmpty(hard?.ratings),
+      'discover.character': (character?.selected?.length > 0) || !!character?.reflection?.trim(),
+    };
+    const answeredCount = Object.values(answered).filter(Boolean).length;
+    $('statDiscover').textContent = `${answeredCount}/7`;
+    const lastSaved = Object.values(byKey).map(r => r.updated_at).sort().pop();
+    const status = progressByStage.discover?.status || 'not_started';
+    $('discoverSummary').innerHTML = answeredCount
+      ? `<strong>${answeredCount} of 7</strong> sections answered${lastSaved ? ` · last saved ${fmtDate(lastSaved)}` : ''} · stage status: <strong>${STATUS_LABELS[status]}</strong>`
+      : `Nothing answered yet · stage status: <strong>${STATUS_LABELS[status]}</strong>`;
+
+    const block = (section, inner) => `
+      <div class="voc-d-block">
+        <div class="voc-d-head"><div class="voc-d-title"><span>${section.num}</span>${escapeHtml(section.title)}</div>${savedOn(section.key)}</div>
+        ${answered[section.key] ? inner() : NOT_ANSWERED}
+      </div>`;
+    const S = Object.fromEntries(D.SECTIONS.map(s => [s.key, s]));
+
+    const html = [
+      block(S['discover.alive'], () => {
+        const ratings = alive.ratings || {};
+        const rows = D.ALIVE_STATEMENTS.map((stmt, i) => {
+          const score = Number(ratings[i]) || 0;
+          return `<div class="voc-d-row${score >= 4 ? ' high' : ''}"><span>${escapeHtml(stmt)}</span>${ratingHtml(score)}</div>`;
+        }).join('');
+        return `<div class="voc-d-label">How much each one is true for them (1–5)</div>${rows}
+          ${alive.notes?.trim() ? `<div class="voc-d-label">Themes they’re noticing</div>${quoteHtml(alive.notes.trim())}` : ''}`;
+      }),
+      block(S['discover.strengths'], () => `
+        ${strengths?.selected?.length ? `<div class="voc-d-label">Where they think they might be strong (self-report)</div>${chipsHtml(strengths.selected)}` : ''}
+        <div class="voc-d-label">Evidence they added</div>
+        ${evidence.length ? evidence.map(e => `<div class="voc-d-entry"><strong>${escapeHtml(e.title || '(untitled)')}</strong>${e.evidence_type ? ` <span style="opacity:.7">(${escapeHtml(String(e.evidence_type).replace(/_/g, ' '))})</span>` : ''}${field('Detail', e.description)}</div>`).join('') : '<div class="voc-empty">No evidence added yet — a good thing to work on together.</div>'}`),
+      block(S['discover.nominees'], () => nominees.map(n => `
+        <div class="voc-d-entry"><strong>${escapeHtml(n.name || 'Someone')}</strong>${n.relationship ? ` <span style="opacity:.7">(${escapeHtml(n.relationship)})</span>` : ''}
+          ${n.mentee_summary ? `<div class="voc-d-field">${escapeHtml(n.mentee_summary)}</div>` : '<div class="voc-d-field voc-empty">No summary of what they said.</div>'}
+        </div>`).join('')),
+      block(S['discover.values'], () => `<div class="voc-d-label">Ranked, most important first</div><ol class="voc-d-ranked">${values.ranked.map(v => `<li>${escapeHtml(v)}</li>`).join('')}</ol>`),
+      block(S['discover.environment'], () => D.ENVIRONMENT_PAIRS.map(([a, b], i) => {
+        const pick = env.picks[i];
+        return `<div class="voc-d-env"><span class="${pick === 'a' ? 'picked' : ''}">${escapeHtml(a)}${pick === 'a' ? ' ✓' : ''}</span><span class="vs">${pick ? 'vs' : 'not chosen'}</span><span class="${pick === 'b' ? 'picked' : ''}">${pick === 'b' ? '✓ ' : ''}${escapeHtml(b)}</span></div>`;
+      }).join('')),
+      block(S['discover.hard_things'], () => `<div class="voc-d-label">How willing they are to endure each (1–5)</div>${D.HARD_THINGS.map((t, i) => {
+        const score = Number(hard.ratings[i]) || 0;
+        return `<div class="voc-d-row${score >= 4 ? ' high' : ''}"><span>${escapeHtml(t)}</span>${ratingHtml(score)}</div>`;
+      }).join('')}`),
+      block(S['discover.character'], () => `
+        ${character?.selected?.length ? `<div class="voc-d-label">Qualities they most need to grow in right now</div>${chipsHtml(character.selected)}` : ''}
+        ${character?.reflection?.trim() ? `<div class="voc-d-label">“What kind of person must I become to carry the future I want?”</div>${quoteHtml(character.reflection.trim())}` : ''}`),
+    ].join('');
+    $('discoverBlocks').innerHTML = html;
+
+    // Conversation starters — straight read-outs of their own answers.
+    const talk = [];
+    const topAlive = D.ALIVE_STATEMENTS.map((s, i) => [s, Number(alive?.ratings?.[i]) || 0]).filter(([, n]) => n >= 4).sort((x, y) => y[1] - x[1]);
+    if (topAlive.length) talk.push(`Comes most alive when: <strong>${topAlive.slice(0, 3).map(([s]) => escapeHtml(s.replace(/\.$/, ''))).join('; ')}</strong>`);
+    if (alive?.notes?.trim()) talk.push('They wrote down themes they’re noticing about themselves — ask them to talk you through it.');
+    if (answered['discover.strengths'] && !evidence.length && strengths?.selected?.length) talk.push(`Picked <strong>${strengths.selected.length}</strong> possible strengths but added <strong>no evidence</strong> yet — which one could you look for proof of together?`);
+    if (answered['discover.values']) talk.push(`Top values right now: <strong>${values.ranked.slice(0, 3).map(escapeHtml).join(', ')}</strong>`);
+    const willing = D.HARD_THINGS.filter((t, i) => (Number(hard?.ratings?.[i]) || 0) >= 5);
+    const reluctant = D.HARD_THINGS.filter((t, i) => { const n = Number(hard?.ratings?.[i]) || 0; return n > 0 && n <= 2; });
+    if (willing.length) talk.push(`Very willing to carry: <strong>${willing.map(escapeHtml).join(', ')}</strong>`);
+    if (reluctant.length) talk.push(`Less willing to carry: <strong>${reluctant.map(escapeHtml).join(', ')}</strong> — worth exploring gently, since many paths include some of these.`);
+    if (character?.selected?.length) talk.push(`Wants to grow in: <strong>${character.selected.map(escapeHtml).join(', ')}</strong>`);
+    if (!answered['discover.nominees']) talk.push('Hasn’t yet asked anyone what they see in them — you could be one of the people they ask.');
+    if (answeredCount > 0 && status === 'in_progress') talk.push('Discover isn’t marked ready for review yet — once you’ve talked it through, they can click <strong>“Mark Discover Ready for Review”</strong> on their last step.');
+    $('discoverTalkList').innerHTML = talk.map(t => `<li>${t}</li>`).join('');
+    $('discoverTalk').style.display = answeredCount ? 'block' : 'none';
+  }
+
+  function renderTestLogs(convRes, expRes, expmtRes) {
+    $('testConversations').innerHTML = convRes.error ? LOAD_ERROR : (convRes.data || []).length
+      ? convRes.data.map(c => `<div class="voc-d-entry"><strong>${escapeHtml(c.person_role || 'Conversation')}</strong>${c.conversation_date ? ` <span style="opacity:.7">· ${fmtDate(c.conversation_date)}</span>` : ''}
+          ${field('Prepared', c.prep_notes)}${field('Questions asked', c.questions_asked)}${field('Key takeaways', c.key_takeaways)}${field('What changed in their thinking', c.changed_my_thinking)}</div>`).join('')
+      : '<div class="voc-empty">No conversations logged yet.</div>';
+    $('testExposures').innerHTML = expRes.error ? LOAD_ERROR : (expRes.data || []).length
+      ? expRes.data.map(x => `<div class="voc-d-entry"><strong>${escapeHtml(String(x.exposure_type || 'Experience').replace(/_/g, ' '))}</strong>${x.organisation_type ? ` — ${escapeHtml(x.organisation_type)}` : ''}${x.exposure_date ? ` <span style="opacity:.7">· ${fmtDate(x.exposure_date)}</span>` : ''}
+          ${field('What they did', x.activity_description)}${field('How long', x.duration_text)}${field('What they observed', x.what_i_observed)}${field('Reflection', x.reflection)}${field('Interest afterwards', x.interest_change)}</div>`).join('')
+      : '<div class="voc-empty">No workplace exposure logged yet.</div>';
+    $('testExperiments').innerHTML = expmtRes.error ? LOAD_ERROR : (expmtRes.data || []).length
+      ? expmtRes.data.map(x => `<div class="voc-d-entry"><strong>${escapeHtml(x.hypothesis || 'Experiment')}</strong> <span class="badge badge-muted" style="margin-left:6px;text-transform:capitalize">${escapeHtml(String(x.status || 'planned').replace(/_/g, ' '))}</span>
+          ${field('Activity', x.activity)}${field('Expected to learn', x.expected_learning)}${field('Reflection', x.reflection)}${field('Conclusion', x.conclusion)}</div>`).join('')
+      : '<div class="voc-empty">No experiments yet.</div>';
+  }
+
+  function renderReflections(reflectionsRes, prepRes, reviewsRes) {
+    const byKey = reflectionsRes.error ? null : Object.fromEntries((reflectionsRes.data || []).map(r => [r.section_key, r]));
+    const textFor = key => byKey?.[key]?.payload?.text?.trim();
+    $('reflCalling').innerHTML = !byKey ? LOAD_ERROR : textFor('discern.calling') ? quoteHtml(textFor('discern.calling')) : NOT_ANSWERED;
+    $('reflTenYear').innerHTML = !byKey ? LOAD_ERROR : textFor('design.ten_year_life') ? quoteHtml(textFor('design.ten_year_life')) : NOT_ANSWERED;
+
+    if (prepRes.error) { $('reflPrep').innerHTML = LOAD_ERROR; } else {
+      const prep = prepRes.data || {};
+      const list = (items, empty) => (Array.isArray(items) && items.length
+        ? items.map(i => `<div class="voc-d-row"><span>${escapeHtml(i.text || '')}</span><span class="voc-empty">${i.done ? '✓ done' : ''}</span></div>`).join('')
+        : `<div class="voc-empty">${empty}</div>`);
+      const qas = Array.isArray(prep.anticipated_questions) && prep.anticipated_questions.length
+        ? prep.anticipated_questions.map(q => `<div class="voc-d-entry"><strong>${escapeHtml(q.question || '')}</strong>${q.answer ? `<div class="voc-d-field">${escapeHtml(q.answer)}</div>` : '<div class="voc-d-field voc-empty">No answer drafted yet.</div>'}</div>`).join('')
+        : '<div class="voc-empty">No questions prepared yet.</div>';
+      $('reflPrep').innerHTML = `
+        <div class="voc-d-label" style="margin-top:0">Talking points</div>${list(prep.talking_points, 'No talking points yet.')}
+        <div class="voc-d-label">Questions they expect — and their answers</div>${qas}
+        <div class="voc-d-label">Evidence checklist</div>${list(prep.evidence_checklist, 'No evidence checklist yet.')}`;
+    }
+
+    $('reflReviews').innerHTML = reviewsRes.error ? LOAD_ERROR : (reviewsRes.data || []).length
+      ? reviewsRes.data.map(r => `<div class="voc-d-entry"><strong>${escapeHtml(String(r.review_type || 'Review').replace(/_/g, ' '))}</strong> <span style="opacity:.7">· ${fmtDate(r.review_date || r.created_at)}</span>
+          ${field('Working statement at the time', r.working_statement_snapshot)}${field('Their reflection', r.mentee_reflection)}${field('Mentor summary', r.mentor_summary)}</div>`).join('')
+      : '<div class="voc-empty">No reviews saved yet.</div>';
+  }
+
   function renderNotes(rows) {
     $('notesList').innerHTML = rows.length
       ? rows.map(n => `
@@ -396,6 +655,7 @@
       const [
         progressRes, statementRes, evidenceRes, reactionsRes, profilesRes, familiesRes,
         hypRes, planRes, itemsRes, notesRes,
+        reflectionsRes, nomineesRes, convRes, expRes, expmtRes, prepRes, reviewsRes,
       ] = await Promise.all([
         dbClient.schema('mentorship').from('vocation_stage_progress').select('*').eq('student_id', studentId),
         dbClient.schema('mentorship').from('vocation_working_statement').select('statement').eq('student_id', studentId).maybeSingle(),
@@ -407,6 +667,15 @@
         dbClient.schema('mentorship').from('vocation_pathway_plan').select('*').eq('student_id', studentId).maybeSingle(),
         dbClient.schema('mentorship').from('vocation_action_plan_items').select('*').eq('student_id', studentId),
         dbClient.schema('mentorship').from('vocation_mentor_observations').select('*').eq('mentor_id', user.id).eq('student_id', studentId).order('created_at', { ascending: false }),
+        // Mentee answers — all readable by an active assigned mentor via the
+        // "Mentors view assigned students' ..." SELECT policies (v18/v20/v21).
+        dbClient.schema('mentorship').from('vocation_reflections').select('section_key, payload, updated_at').eq('student_id', studentId),
+        dbClient.schema('mentorship').from('vocation_external_nominees').select('name, relationship, mentee_summary, created_at').eq('student_id', studentId).order('created_at'),
+        dbClient.schema('mentorship').from('vocation_conversations').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
+        dbClient.schema('mentorship').from('vocation_workplace_exposures').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
+        dbClient.schema('mentorship').from('vocation_experiments').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
+        dbClient.schema('mentorship').from('vocation_presentation_prep').select('*').eq('student_id', studentId).maybeSingle(),
+        dbClient.schema('mentorship').from('vocation_reviews').select('*').eq('student_id', studentId).order('review_date', { ascending: false }),
       ]);
 
       progressByStage = Object.fromEntries((progressRes.data || []).map(r => [r.stage, r]));
@@ -423,6 +692,13 @@
       renderHypotheses(hypRes.data || []);
       renderPlan(planRes.data, itemsRes.data || []);
       renderNotes(notesRes.data || []);
+      safeRender('discoverBlocks', () => renderDiscover(reflectionsRes, evidenceRes, nomineesRes));
+      safeRender('testConversations', () => renderTestLogs(convRes, expRes, expmtRes));
+      safeRender('reflCalling', () => renderReflections(reflectionsRes, prepRes, reviewsRes));
+
+      // Deep link: ?student=<id>&tab=discover opens straight on that tab.
+      const wantTab = params.get('tab');
+      if (wantTab) document.querySelector(`.mp-tab[data-tab="${CSS.escape(wantTab)}"]`)?.click();
     } catch (e) {
       console.warn('Vocation review page failed:', e);
       window.location.href = '/mentorship/mentor-portal/vocation-mentees.html';
