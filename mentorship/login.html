@@ -29,6 +29,7 @@
       <div class="auth-field">
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required autocomplete="current-password">
+        <a href="/mentorship/forgot-password.html" class="auth-forgot" id="forgotLink">Forgot password?</a>
       </div>
       <button type="submit" class="auth-btn" id="submitBtn">Sign In</button>
     </form>
@@ -46,6 +47,7 @@
     <button type="button" class="auth-btn-secondary" id="bridgeSignOut">Not right now, sign me out</button>
   </div>
 
+  <script src="/mentorship/js/password-toggle.js"></script>
   <script src="/assets/supabase.js"></script>
   <script>
     const form = document.getElementById('loginForm');
@@ -56,6 +58,16 @@
       msg.textContent = text;
       msg.className = 'auth-msg show ' + type;
     }
+
+    // Arriving from reset-password.html after choosing a new password.
+    if (new URLSearchParams(location.search).get('reset') === 'done') {
+      showMsg('Your password has been changed. Sign in with your new password.', 'success');
+    }
+    // Carry whatever email they've typed over to the forgot-password page.
+    document.getElementById('forgotLink').addEventListener('click', (e) => {
+      const em = document.getElementById('email').value.trim();
+      if (em) { e.preventDefault(); sessionStorage.setItem('mentorship-reset-email', em); location.href = e.currentTarget.href; }
+    });
 
     // Already signed in? Skip the form.
     (async () => {

@@ -1742,3 +1742,31 @@ html:is([data-palette="clay"],[data-palette="lavender"],[data-palette="teal"]) .
 .topbar-theme-toggle.theme-picker-new { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px var(--gold-dim) }
 @keyframes themeHintIn { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .theme-hint { animation: none } }
+/* ── PASSWORD SHOW / HIDE + RESET (added 2026-11-30) ─────────────
+   .pw-wrap/.pw-toggle are added by mentorship/js/password-toggle.js around
+   every password box; the rest is used by login/forgot/reset-password.html. */
+.pw-wrap { position: relative; display: block }
+.auth-field .pw-wrap input { padding-right: 48px }
+.pw-toggle {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 40px; height: 40px; display: grid; place-items: center;
+  background: transparent; border: 0; border-radius: 8px; cursor: pointer; color: var(--text-muted);
+}
+.pw-toggle:hover { color: var(--gold) }
+.pw-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 0 }
+.pw-toggle svg { width: 20px; height: 20px }
+.auth-forgot { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--mentorship-gold) }
+.auth-forgot:hover { text-decoration: underline }
+.auth-btn-link { display: block; text-align: center; text-decoration: none; box-sizing: border-box; margin-bottom: 4px }
+.pw-strength { height: 4px; border-radius: 2px; background: var(--border-md); margin-top: 8px; overflow: hidden }
+.pw-strength span { display: block; height: 100%; width: 0; border-radius: 2px; transition: width .3s, background .3s }
+.pw-strength span[data-level="weak"] { background: #D64545 }
+.pw-strength span[data-level="fair"] { background: #E0913A }
+.pw-strength span[data-level="good"] { background: #C9A84C }
+.pw-strength span[data-level="strong"] { background: #2F9E62 }
+.pw-reqs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px }
+.pw-reqs li { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px }
+.pw-reqs li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; flex-shrink: 0 }
+.pw-reqs li.met { color: var(--success) }
+.pw-reqs li.met::before { background: currentColor }
+.pw-reqs-opt { color: var(--text-soft); font-weight: 400 }
