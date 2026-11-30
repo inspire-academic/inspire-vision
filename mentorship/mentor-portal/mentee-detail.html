@@ -416,11 +416,15 @@
   // edits before hitting Send. The first template personalizes to the
   // mentee's most recent active goal (e.g. "reading Mere Christianity")
   // when one exists, falling back to a generic check-in otherwise.
-  function renderTemplates(goalTitle) {
+  function renderTemplates(goalTitle, menteeName) {
+    const hi = menteeName ? `Hi ${menteeName}!` : 'Hi!';
     const templates = [
       { label: '📖 Check on progress', text: goalTitle ? `Hey! Just checking in — how's "${goalTitle}" coming along? Would love to hear how it's going.` : `Hey! Just checking in on your current goal — how's it going?` },
       { label: '🤝 Offer help', text: `Hi! Wanted to see if you need any help with your current task, or want to talk it through together.` },
       { label: '💛 Encourage', text: `Just thinking of you today — proud of the progress you're making. Keep going!` },
+      // Added 2026-11-30 for mentees who've gone quiet; the weekly mentor email links
+      // straight here with ?tab=message&template=missed.
+      { key: 'missed', label: "👋 We’ve missed you", text: `${hi} It's been a little while, so I wanted to check in. No pressure at all, I'd just love to hear how things are going. Is anything getting in the way that I could help with?` },
     ];
     $('quickTemplates').innerHTML = templates.map((t, i) => `<button type="button" class="list-card-btn" data-template="${i}">${t.label}</button>`).join('');
     $('quickTemplates').querySelectorAll('[data-template]').forEach(btn => {
@@ -429,6 +433,7 @@
         $('messageBody').focus();
       });
     });
+    return templates;
   }
 
   (async () => {
@@ -480,7 +485,14 @@
       renderMessages(messages.data || []);
 
       const activeGoal = (goals.data || []).find(g => g.status === 'active');
-      renderTemplates(activeGoal?.title || '');
+      const templates = renderTemplates(activeGoal?.title || '', (assignment.student_name || '').trim().split(/\s+/)[0] || '');
+      // Deep links from the weekly mentor email: open a tab, and pre-fill a
+      // starter message (never sent automatically; the mentor reviews it).
+      const wantTab = params.get('tab');
+      const tabBtn = wantTab && document.querySelector('.mp-tab[data-tab="' + wantTab.replace(/[^a-z]/g, '') + '"]');
+      if (tabBtn) tabBtn.click();
+      const wantTemplate = templates.find(t => t.key && t.key === params.get('template'));
+      if (wantTemplate && tabBtn && wantTab === 'message') { $('messageBody').value = wantTemplate.text; $('messageBody').focus(); }
 
       $('sendMessageBtn').addEventListener('click', async () => {
         const text = $('messageBody').value.trim();

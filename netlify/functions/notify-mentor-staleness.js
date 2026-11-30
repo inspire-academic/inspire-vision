@@ -1,43 +1,50 @@
-// Weekly scheduled digest: emails each mentor whose active pairing(s)
-// have gone quiet or worse, using the exact same silence-detection
-// computation admin-matching.js and mentor-portal/mentees.html already
-// use (green <=14 days since last session/message/check-in, amber
-// 15-30, red >30 or never). Built 2026-09 because that signal was
-// previously pull-only — a mentor had to remember to open My Mentees
-// to see it. This makes it push instead, without duplicating the
-// health logic a third time in a different shape.
+// Weekly scheduled digest: emails each mentor whose mentee(s) could use a
+// check-in. Built 2026-09; extended 2026-11-30.
+//
+// A mentee is listed when EITHER:
+//   * contact has gone quiet: no session, message or check-in for 15+ days
+//     (the same green/amber/red computation admin-matching.js and
+//     mentor-portal/mentees.html use: green <=14 days, amber 15-30, red >30
+//     or never), OR
+//   * the mentee themselves hasn't been active on Inspire for 14+ days
+//     (no sign-in, check-in, journal, goal or Vocation answer), added
+//     2026-11-30. Without this, a mentor sending a message turned the
+//     pairing "green" even if the mentee never opened it.
+// Each mentee in the email has a "Send a check-in" link that opens their
+// page in the mentor portal with a friendly "we've missed you" message
+// ready to edit and send (mentee-detail.html?tab=message&template=missed).
 //
 // Scheduled via netlify.toml (`schedule = "0 8 * * 1"`, weekly Monday
 // 08:00 UTC). Netlify does not allow scheduled functions to be invoked
-// over public HTTP — only the platform's own scheduler can trigger
-// this — so unlike the other netlify/functions/*.js in this repo, there
-// is no requireAdmin()/session check here; there is no caller to
-// authenticate.
+// over public HTTP, only by the platform's own scheduler, so there is no
+// caller to authenticate.
 //
-// A mentor with every mentee green gets no email that week — silence
-// here means "nothing needs you," not "we forgot you."
+// A mentor with nothing to flag gets no email that week: silence here
+// means "nothing needs you", not "we forgot you".
 const { Resend } = require('resend');
 const { getAdminClient } = require('./_lib/adminAuth');
-const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO } = require('./_lib/mentorshipEmail');
+const { MENTORSHIP_FROM, MENTORSHIP_REPLY_TO, cicEmailHtml, escapeHtml, firstName, p } = require('./_lib/mentorshipEmail');
+const { findQuietMentees } = require('./_lib/quietMentees');
+const { fetchMenteeActivity, listAllUsers } = require('./_lib/menteeActivity');
 
-async function listAllUsers(admin) {
-  const users = [];
-  for (let page = 1; page <= 5; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw error;
-    users.push(...data.users);
-    if (data.users.length < 200) break;
-  }
-  return users;
-}
-
-const HEALTH_LABEL = { amber: 'Quiet', red: 'Needs attention' };
+const SITE = 'https://www.inspirevision.org';
+const INACTIVE_DAYS = 14;
 
 // Pure — no I/O — so it can be unit-tested directly (see
-// tests/notify-mentor-staleness.spec.js) without a live Supabase/Resend
-// connection. exports.handler below is just this plus the network calls
-// that gather sessions/messages/checkins and send the emails.
+// tests/notify-mentor-staleness.spec.js). Contact health only.
 function groupStaleAssignmentsByMentor(assignments, sessions, messages, checkins, now = Date.now()) {
+  const healthFor = contactHealth(sessions, messages, checkins, now);
+  const byMentor = new Map();
+  for (const a of assignments) {
+    const health = healthFor(a.student_id);
+    if (health === 'green') continue;
+    if (!byMentor.has(a.mentor_id)) byMentor.set(a.mentor_id, []);
+    byMentor.get(a.mentor_id).push({ name: a.student_name, health });
+  }
+  return byMentor;
+}
+
+function contactHealth(sessions, messages, checkins, now) {
   const latestByStudent = new Map();
   const bump = (studentId, ts) => {
     if (!ts) return;
@@ -48,22 +55,61 @@ function groupStaleAssignmentsByMentor(assignments, sessions, messages, checkins
   (sessions || []).forEach(s => bump(s.student_id, s.scheduled_at));
   (messages || []).forEach(m => bump(m.student_id, m.created_at));
   (checkins || []).forEach(c => bump(c.student_id, c.created_at));
-
-  const healthFor = (studentId) => {
+  return (studentId) => {
     const latest = latestByStudent.get(studentId);
     if (!latest) return 'red';
     const days = (now - latest) / 86400000;
     return days <= 14 ? 'green' : days <= 30 ? 'amber' : 'red';
   };
+}
 
+// Pure. Contact health + the mentee's own activity, per mentor.
+// Returns Map mentorId -> [{ studentId, name, health, daysInactive }],
+// most urgent first.
+function buildMentorDigest({ assignments, sessions, messages, checkins, users, activity, now = Date.now() }) {
+  const healthFor = contactHealth(sessions, messages, checkins, now);
+  const inactive = new Map(findQuietMentees({ users, activity, now, days: INACTIVE_DAYS }).map(m => [m.id, m.daysQuiet]));
   const byMentor = new Map();
   for (const a of assignments) {
     const health = healthFor(a.student_id);
-    if (health === 'green') continue;
+    const daysInactive = inactive.has(a.student_id) ? inactive.get(a.student_id) : null;
+    if (health === 'green' && daysInactive === null) continue;
     if (!byMentor.has(a.mentor_id)) byMentor.set(a.mentor_id, []);
-    byMentor.get(a.mentor_id).push({ name: a.student_name, health });
+    byMentor.get(a.mentor_id).push({ studentId: a.student_id, name: a.student_name, health, daysInactive });
   }
+  const urgency = m => (m.health === 'red' ? 2 : m.health === 'amber' ? 1 : 0) * 1000 + (m.daysInactive || 0);
+  for (const list of byMentor.values()) list.sort((x, y) => urgency(y) - urgency(x));
   return byMentor;
+}
+
+function checkInUrl(studentId) {
+  return `${SITE}/mentorship/mentor-portal/mentee-detail.html?student=${encodeURIComponent(studentId)}&tab=message&template=missed`;
+}
+
+function buildMentorEmail({ mentorName, mentees }) {
+  const rows = mentees.map(m => {
+    const why = [];
+    if (m.daysInactive !== null && m.daysInactive !== undefined) why.push(`hasn’t been on Inspire for ${m.daysInactive} days`);
+    if (m.health === 'red') why.push('no session or message for over a month');
+    else if (m.health === 'amber') why.push('no session or message for over two weeks');
+    return `<li style="margin:0 0 12px"><strong>${escapeHtml(m.name || 'Your mentee')}</strong>: ${why.join('; ')}.<br>`
+      + `<a href="${escapeHtml(checkInUrl(m.studentId))}" style="color:#B85C1A;font-weight:700">Send a check-in</a></li>`;
+  }).join('');
+  const n = mentees.length;
+  return {
+    subject: `${n} of your mentee${n === 1 ? '' : 's'} could use a check-in`,
+    html: cicEmailHtml({
+      preheader: 'A quick message this week can make a big difference.',
+      bodyHtml: [
+        p(`Hi ${firstName(mentorName)},`),
+        p(`Here’s who could use a word from you this week:`),
+        `<ul style="margin:0 0 14px;padding-left:20px">${rows}</ul>`,
+        p('Each link opens their page with a short, friendly message ready for you to edit and send. A message, a session in the diary, or simply asking how they are can be enough to bring someone back.'),
+        p('If you’ve already been in touch another way, no action is needed.'),
+        p('Thank you,<br>Eric Appiah<br>Founder &amp; Executive Director'),
+      ].join('\n'),
+    }),
+  };
 }
 
 exports.handler = async () => {
@@ -85,16 +131,17 @@ exports.handler = async () => {
     }
 
     const studentIds = assignments.map(a => a.student_id);
-    const [{ data: sessions }, { data: messages }, { data: checkins }] = await Promise.all([
+    const [{ data: sessions }, { data: messages }, { data: checkins }, activity] = await Promise.all([
       admin.schema('mentorship').from('sessions').select('student_id, scheduled_at').in('student_id', studentIds),
       admin.schema('mentorship').from('messages').select('student_id, created_at').in('student_id', studentIds),
       admin.schema('mentorship').from('check_ins').select('student_id, created_at').in('student_id', studentIds),
+      fetchMenteeActivity(admin),
     ]);
     const usersById = new Map(users.map(u => [u.id, u]));
-    const byMentor = groupStaleAssignmentsByMentor(assignments, sessions, messages, checkins);
+    const byMentor = buildMentorDigest({ assignments, sessions, messages, checkins, users, activity });
 
     if (!byMentor.size) {
-      return { statusCode: 200, body: JSON.stringify({ sent: 0, reason: 'every pairing is currently green' }) };
+      return { statusCode: 200, body: JSON.stringify({ sent: 0, reason: 'nobody needs a check-in this week' }) };
     }
 
     const resend = new Resend(process.env.RESEND_API_KEY);
@@ -104,50 +151,14 @@ exports.handler = async () => {
     for (const [mentorId, mentees] of byMentor) {
       const mentor = usersById.get(mentorId);
       if (!mentor?.email) continue;
-      const mentorName = (mentor.user_metadata?.full_name || '').split(/\s+/)[0] || 'there';
-      // Red first — a mentor scanning the email should see the more
-      // overdue names before the merely-quiet ones.
-      const sorted = [...mentees].sort((a, b) => (a.health === 'red' ? 0 : 1) - (b.health === 'red' ? 0 : 1));
-      const rows = sorted.map(m => `<li><b>${(m.name || '').replace(/</g, '&lt;')}</b> — ${HEALTH_LABEL[m.health]}</li>`).join('');
-
+      const email = buildMentorEmail({ mentorName: mentor.user_metadata?.full_name, mentees });
       try {
         const { error } = await resend.emails.send({
           from: MENTORSHIP_FROM,
           reply_to: MENTORSHIP_REPLY_TO, // resend@3 field name (replyTo is ignored)
           to: mentor.email,
-          subject: `${mentees.length} of your mentee${mentees.length === 1 ? '' : 's'} could use a check-in`,
-          html: `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: #0A1628; color: white; padding: 24px 20px; border-radius: 8px 8px 0 0; }
-    .header .tag { display:inline-block; background:#B85C1A; color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:8px; }
-    .content { background: #fff; padding: 24px 20px; border: 1px solid #eee; border-top: none; border-radius: 0 0 8px 8px; }
-    ul { padding-left: 20px; }
-    .meta { color: #666; font-size: 13px; }
-    .cta { display:inline-block; margin-top:8px; background:#B85C1A; color:#fff !important; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:14px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="tag">Weekly mentee check</div>
-      <div style="font-size:20px; font-weight:700">Hi ${mentorName}, here's who might need you this week</div>
-    </div>
-    <div class="content">
-      <p>No session, message, or check-in has been logged recently for:</p>
-      <ul>${rows}</ul>
-      <p class="meta">This is just a nudge — a quick message or scheduling a session resets the clock. If everything's fine, no action needed.</p>
-      <a class="cta" href="https://www.inspirevision.org/mentorship/mentor-portal/mentees.html">View My Mentees</a>
-    </div>
-  </div>
-</body>
-</html>
-          `,
+          subject: email.subject,
+          html: email.html,
         });
         if (error) throw error;
         sent += 1;
@@ -165,3 +176,6 @@ exports.handler = async () => {
 };
 
 exports.groupStaleAssignmentsByMentor = groupStaleAssignmentsByMentor;
+exports.buildMentorDigest = buildMentorDigest;
+exports.buildMentorEmail = buildMentorEmail;
+exports.checkInUrl = checkInUrl;
