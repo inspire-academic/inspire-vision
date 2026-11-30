@@ -154,7 +154,7 @@
              </div>`
           : `<div class="admin-app-card">
                <div class="assign-row">
-                 <select id="mentorSelect">${mentors.map(m => `<option value="${m.id}">${escapeHtml(m.full_name || m.email)}${m.active_caseload ? ` (${m.active_caseload} active)` : ''}</option>`).join('')}</select>
+                 <select id="mentorSelect">${mentors.map(m => `<option value="${m.id}">${escapeHtml(m.full_name || m.email)}${m.active_caseload ? ` (${m.active_caseload} active)` : ''}${m.safeguarding_status !== 'passed' ? ' — ⚠️ safeguarding check not recorded' : ''}</option>`).join('')}</select>
                  <span class="assign-arrow">→</span>
                  <select id="menteeSelect">${unassignedMentees.map(m => {
                    const flag = m.is_minor && m.guardian_consent_status !== 'confirmed' ? ' — ⚠️ guardian consent pending' : '';
