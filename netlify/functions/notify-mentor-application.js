@@ -46,7 +46,7 @@ function buildApplicationEmail({ fullName }) {
           + '2. <strong>We review your application.</strong> Once your training is complete, we’ll review it and email you when you’re approved. This usually takes a few days.<br>'
           + '3. <strong>Your safeguarding check.</strong> Before we pair you with a mentee, we’ll ask for your DBS details, or help you get a check if you don’t have one.'),
         p('If you have any questions in the meantime, just reply to this email.'),
-        p('Thank you,<br>Eric'),
+        p('Thank you,<br>Eric Appiah<br>Founder &amp; Executive Director'),
       ].join('\n'),
     }),
   };
