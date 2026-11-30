@@ -552,7 +552,7 @@ body.auth-body {
       height: 64px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 10px; /* 16px from 601px up — every px counts for the greeting on phones */
       padding: 0 16px;
       border-bottom: 1px solid var(--border);
       background: rgba(22,19,16,.8);
@@ -573,17 +573,33 @@ body.auth-body {
     }
     .topbar-menu:hover { color: var(--text); border-color: var(--border-md) }
     .topbar-menu svg { width: 17px; height: 17px; stroke-width: 2 }
-    .topbar-welcome { flex: 1 }
+    /* min-width:0 lets the welcome block shrink below its text width.
+       Without it (and the clamp/ellipsis below) the greeting + sub-line
+       wrapped onto 3-5 lines each on phones and spilled out of the 64px
+       bar over the page. Greeting: at most 2 lines; sub-line: 1 line. */
+    .topbar-welcome { flex: 1; min-width: 0; overflow: hidden }
     .topbar-greeting {
       font-size: 14px;
       font-weight: 700;
       line-height: 1.2;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
     }
+    /* The sub-line is hidden on narrow phones — a one-line, truncated
+       encouragement isn't worth the space; it returns from 480px up. */
     .topbar-sub {
+      display: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 1px;
     }
+    @media (min-width: 480px) { .topbar-sub { display: block } }
     /* Mobile-first: hidden below 601px (min-width override further down
        restores it), same as it always was, just expressed the other way. */
     .topbar-search {
@@ -1303,7 +1319,7 @@ body.auth-body {
        rule. Computed styles at every width are unchanged from before. */
     @media (min-width: 601px) {
       .dashboard { padding: 24px 28px 0 }
-      .topbar { padding: 0 28px }
+      .topbar { padding: 0 28px; gap: 16px }
       .topbar-search { display: flex }
       .grid-row, .grid-row-2 { grid-template-columns: 1fr 1fr }
       /* footer-bar's CTA button (white-space:nowrap by design) fits
