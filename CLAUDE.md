@@ -118,7 +118,7 @@ active mentor confirms or sends back, via the `review_passport_entry()`
 RPC. There is deliberately no mentor UPDATE policy. The pages and the
 weekly mentor email skip the table quietly if v25 hasn't been run.
 "Download my Passport" is the browser's print-to-PDF of confirmed entries.
-Not built yet: the mentor reference letter, and a parent view.
+The Passport tab also drafts a mentor reference letter from confirmed entries (`draftReferenceLetter()` in passport.js): [square-bracket] prompts must be replaced before download; nothing is stored or sent. Not built yet: a parent view.
 
 ## CURRENT FILE STRUCTURE — Mentorship module
 
