@@ -44,6 +44,39 @@ test.describe('shared Passport logic', () => {
   });
 });
 
+test.describe('reference letter draft', () => {
+  const passport = P.buildPassport({
+    goals: [{ id: 'g1', title: 'Read 6 books this term', status: 'completed', updated_at: '2026-11-20' }],
+    stages: [{ stage: 'discover', status: 'mentor_reviewed', mentor_reviewed_at: '2026-10-01' }, { stage: 'explore', status: 'mentor_reviewed', mentor_reviewed_at: '2026-11-01' }],
+    entries: [
+      { id: 'e1', kind: 'volunteering', title: 'Food bank volunteer', status: 'confirmed', hours: 12 },
+      { id: 'e2', kind: 'character', title: 'Kept going after a bad maths mock', strength: 'resilience', status: 'confirmed' },
+      { id: 'e3', kind: 'project', title: 'Not yet confirmed', status: 'pending' },
+    ],
+  }, { confirmedOnly: true });
+
+  test('built from confirmed entries only, with prompts for what only the mentor knows', () => {
+    const text = P.draftReferenceLetter({ menteeName: 'Ama Mensah', mentorName: 'Sam Mentor', since: '2026-09-01', purpose: 'university', passport });
+    expect(text).toContain('I am pleased to write in support of Ama Mensah’s university application.');
+    expect(text).toContain('since September 2026');
+    expect(text).toContain('Ama has shown real resilience. For example: “Kept going after a bad maths mock”.');
+    expect(text).toContain('Ama has given 12 hours of volunteering, including “Food bank volunteer”.');
+    expect(text).toContain('has set and completed a personal goal: “Read 6 books this term”.');
+    expect(text).toContain('completed the Discover and Explore stages of Vocation & Life Pathways');
+    expect(text).toContain('[Say in your own words why Ama would do well at university.]');
+    expect(text).toMatch(/Sam Mentor\nVolunteer Mentor, Inspire Mentorship\nInspire Centre CIC$/);
+    expect(text).not.toContain('Not yet confirmed');
+  });
+
+  test('an empty Passport still gives a usable skeleton', () => {
+    const text = P.draftReferenceLetter({ menteeName: 'Kofi', passport: P.buildPassport({}), purpose: 'dofe' });
+    expect(text).toContain('in support of Kofi for the Duke of Edinburgh Award');
+    expect(text).toContain('[month and year]');
+    expect(text).toContain('[Describe one or two of Kofi’s strengths');
+    expect(text).toContain('[your name]');
+  });
+});
+
 test.describe('database trust rules (v25 migration)', () => {
   const sql = fs.readFileSync(path.join(__dirname, '../supabase/mentorship_schema_v25_skills_passport.sql'), 'utf8');
   test('a mentee can only ever write pending entries, and only mentors confirm through the RPC', () => {
@@ -221,4 +254,20 @@ test('mentor tab: lists pending entries, confirms through the RPC, and needs a n
   await expect.poll(() => rpcs.length).toBe(2);
   expect(rpcs[1].body).toEqual({ entry_id: 'e2', decision: 'returned', note: 'Can you say which mock and what you changed?' });
   await expect(page.locator('#passportPending')).toContainText('Nothing waiting for you.');
+
+  // Reference letter: drafted from what's now confirmed (Food bank included).
+  await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
+  await page.getByRole('button', { name: 'Draft a reference letter' }).click();
+  const letter = page.locator('#letterText');
+  await expect(letter).toHaveValue(/I am pleased to write in support of Ama Mensah’s university application\./);
+  await expect(letter).toHaveValue(/Ama has given 4 hours of volunteering, including “Food bank”\./);
+  await expect(letter).toHaveValue(/Sam Mentor\nVolunteer Mentor/);
+  await page.getByRole('button', { name: 'Download letter' }).click();
+  await expect(page.locator('#letterMsg')).toHaveText('Replace or delete every [square-bracket] note before downloading.');
+  expect(await page.evaluate(() => window.__printed)).toBeFalsy();
+  await letter.fill('To whom it may concern,\n\nAma is <brilliant>.\n\nYours faithfully,\nSam Mentor');
+  await page.getByRole('button', { name: 'Download letter' }).click();
+  expect(await page.evaluate(() => window.__printed)).toBe(true);
+  await expect(page.locator('#letterPrint .lp-body')).toHaveText('To whom it may concern,\n\nAma is <brilliant>.\n\nYours faithfully,\nSam Mentor');
+  await expect(page.locator('#letterPrint')).toContainText('company number 17401026');
 });

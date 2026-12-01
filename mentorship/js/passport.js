@@ -88,7 +88,7 @@
     for (const s of stages) {
       if (!REVIEWED_STAGE.has(s.status)) continue;
       const label = STAGE_LABEL[s.stage] || s.stage;
-      items.push({ id: 'stage-' + s.stage, kind: 'vocation', title: `Completed the ${label} stage of Vocation & Life Pathways`,
+      items.push({ id: 'stage-' + s.stage, kind: 'vocation', stageLabel: label, title: `Completed the ${label} stage of Vocation & Life Pathways`,
         description: 'Reviewed with their mentor.', date: (s.mentor_reviewed_at || s.completed_at || s.updated_at || '').slice(0, 10) || null,
         status: 'confirmed', auto: true });
     }
@@ -117,7 +117,78 @@
     return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
 
-  const api = { KINDS, ORDER, ADDABLE, STRENGTHS, STAGE_LABEL, STATUS_LABEL, validateEntry, buildPassport, formatDate };
+  // ── Mentor reference letter (added 2026-12-01) ───────────────
+  // A starting draft only: built from CONFIRMED Passport items, with
+  // [square-bracket] prompts where the mentor must add what they know
+  // first-hand. The mentor edits it before downloading; nothing is stored.
+  const PURPOSES = {
+    university:     { label: 'University (UCAS)', opening: n => `${n}’s university application`, forWhat: 'at university' },
+    job:            { label: 'Job',               opening: n => `${n}’s job application`,        forWhat: 'in this role' },
+    apprenticeship: { label: 'Apprenticeship',    opening: n => `${n}’s apprenticeship application`, forWhat: 'in this apprenticeship' },
+    dofe:           { label: 'Duke of Edinburgh', opening: n => `${n} for the Duke of Edinburgh Award`, forWhat: 'in the Duke of Edinburgh Award' },
+    general:        { label: 'Other',             opening: n => `${n}’s application`,             forWhat: 'in this opportunity' },
+  };
+
+  function listPhrase(items) {
+    const xs = items.filter(Boolean);
+    if (xs.length <= 1) return xs[0] || '';
+    return xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  }
+  const quoted = t => `“${String(t).trim().replace(/[.。]+$/, '')}”`;
+
+  function draftReferenceLetter({ menteeName, mentorName, since, purpose = 'general', passport }) {
+    const full = String(menteeName || '').trim() || '[name]';
+    const first = full.split(/\s+/)[0];
+    const secs = {};
+    for (const s of (passport && passport.sections) || []) secs[s.kind] = s.items.filter(i => i.status === 'confirmed');
+    const sinceText = since ? new Date(since).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '[month and year]';
+    const paras = [];
+
+    const why = PURPOSES[purpose] || PURPOSES.general;
+    paras.push(`I am pleased to write in support of ${why.opening(full)}. I have been ${first}’s mentor through Inspire Mentorship, a programme run by Inspire Centre CIC, since ${sinceText}. We meet regularly to work on ${first}’s goals, character and next steps.`);
+
+    const character = secs.character || [];
+    if (character.length) {
+      const strengths = [...new Set(character.map(i => (i.strengthLabel || '').toLowerCase()).filter(Boolean))];
+      paras.push(`${first} has shown real ${listPhrase(strengths)}. For example: ${character.slice(0, 2).map(i => quoted(i.title)).join('; ')}. [Add a short example from your own time with ${first}.]`);
+    } else {
+      paras.push(`[Describe one or two of ${first}’s strengths, with an example you have seen yourself.]`);
+    }
+
+    const contribution = [];
+    const vol = secs.volunteering || [];
+    if (vol.length) {
+      const hours = vol.reduce((t, i) => t + (i.hours || 0), 0);
+      contribution.push(hours
+        ? `${first} has given ${hours} hour${hours === 1 ? '' : 's'} of volunteering, including ${listPhrase(vol.slice(0, 3).map(i => quoted(i.title)))}.`
+        : `${first} volunteers, including ${listPhrase(vol.slice(0, 3).map(i => quoted(i.title)))}.`);
+    }
+    const lead = secs.leadership || [];
+    if (lead.length) contribution.push(`${first} has taken on leadership, including ${listPhrase(lead.slice(0, 3).map(i => quoted(i.title)))}.`);
+    const proj = secs.project || [];
+    if (proj.length) contribution.push(`${first}’s projects include ${listPhrase(proj.slice(0, 3).map(i => quoted(i.title)))}.`);
+    if (contribution.length) paras.push(contribution.join(' '));
+
+    const growth = [];
+    const goals = secs.goal || [];
+    if (goals.length === 1) growth.push(`During our time together ${first} has set and completed a personal goal: ${quoted(goals[0].title)}.`);
+    else if (goals.length) growth.push(`During our time together ${first} has set and completed ${goals.length} personal goals, including ${quoted(goals[0].title)}.`);
+    const stages = secs.vocation || [];
+    if (stages.length) {
+      const names = listPhrase(stages.map(i => i.stageLabel).filter(Boolean).reverse());
+      growth.push(`${first} has also completed the ${names} stage${stages.length === 1 ? '' : 's'} of Vocation & Life Pathways, our careers programme, thinking carefully about future study and work.`);
+    }
+    const courses = secs.course || [];
+    if (courses.length) growth.push(`${first} has also completed ${listPhrase(courses.slice(0, 3).map(i => quoted(i.title)))}.`);
+    if (growth.length) paras.push(growth.join(' '));
+
+    paras.push(`[Say in your own words why ${first} would do well ${why.forWhat}.] I recommend ${first} warmly. Please contact me through Inspire Centre CIC at inspirecenter_cic@inspireacademic.org if you would like to discuss this reference.`);
+
+    const sign = `Yours faithfully,\n\n${String(mentorName || '').trim() || '[your name]'}\nVolunteer Mentor, Inspire Mentorship\nInspire Centre CIC`;
+    return `To whom it may concern,\n\n${paras.join('\n\n')}\n\n${sign}`;
+  }
+
+  const api = { KINDS, ORDER, ADDABLE, STRENGTHS, STAGE_LABEL, STATUS_LABEL, PURPOSES, validateEntry, buildPassport, formatDate, draftReferenceLetter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Passport = api;
 })(typeof window !== 'undefined' ? window : this);

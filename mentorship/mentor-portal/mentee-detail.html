@@ -173,6 +173,27 @@
         <div id="passportPending"><div class="empty-state"><div class="empty-state-icon">⏳</div>Loading…</div></div>
         <div class="page-eyebrow" style="margin:24px 0 12px">On their Passport</div>
         <div id="passportConfirmed"></div>
+
+        <div class="card" id="letterCard" style="max-width:720px; margin-top:24px">
+          <div class="card-title" style="margin-bottom:6px">Reference letter</div>
+          <div class="list-card-desc" style="margin-bottom:14px">Writing a reference for a university, job, apprenticeship or Duke of Edinburgh application? Start from a draft built from their confirmed Passport, then make it yours. Replace every [square-bracket] note with what you know first-hand. Nothing is saved or sent: you download the letter and send it yourself.</div>
+          <button class="list-card-btn primary" id="draftLetterBtn" type="button">Draft a reference letter</button>
+          <div id="letterEditor" style="display:none; margin-top:14px">
+            <div class="auth-field">
+              <label for="letterPurpose">What is it for?</label>
+              <select id="letterPurpose"></select>
+            </div>
+            <div class="auth-field">
+              <label for="letterText">Your letter</label>
+              <textarea id="letterText" style="min-height:420px; font-family:Georgia,'Times New Roman',serif; font-size:15px; line-height:1.55"></textarea>
+            </div>
+            <div class="auth-msg" id="letterMsg" role="alert"></div>
+            <div class="list-card-actions">
+              <button class="list-card-btn primary" id="downloadLetterBtn" type="button">Download letter</button>
+              <button class="list-card-btn" id="redraftLetterBtn" type="button">Start again from the Passport</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -213,6 +234,22 @@
   });
 </script>
 
+<div id="letterPrint" aria-hidden="true"></div>
+<style>
+  #letterPrint { display:none; }
+  @media print {
+    .app, .sidebar-backdrop, #themePicker, #themeHint { display:none !important; }
+    #letterPrint { display:block !important; color:#1a1a1a; }
+    body { background:#fff !important; }
+    @page { size:A4; margin:20mm; }
+  }
+  .lp-head { font-family:Arial,sans-serif; border-bottom:2px solid #B85C1A; padding-bottom:8px; margin-bottom:22px; }
+  .lp-brand { color:#B85C1A; font-size:9pt; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+  .lp-org { font-size:9pt; color:#555; margin-top:3px; }
+  .lp-date { font-family:Georgia,serif; font-size:11pt; margin:0 0 16px; }
+  .lp-body { font-family:Georgia,'Times New Roman',serif; font-size:11.5pt; line-height:1.55; white-space:pre-wrap; }
+  .lp-foot { font-family:Arial,sans-serif; font-size:8pt; color:#777; margin-top:28px; border-top:1px solid #e2d6c8; padding-top:6px; }
+</style>
 <script src="/mentorship/js/passport.js"></script>
 <script src="/assets/supabase.js"></script>
 <script>
@@ -495,6 +532,57 @@
     renderPassport();
   }
 
+  // ── Reference letter (added 2026-12-01) ─────────────────────
+  // Drafted from CONFIRMED Passport items only (passport.js
+  // draftReferenceLetter); the mentor edits, then prints/saves as PDF.
+  let letterAssignment = null;
+  $('letterPurpose').innerHTML = Object.entries(window.Passport.PURPOSES).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join('');
+  function draftLetter() {
+    const P = window.Passport;
+    $('letterText').value = P.draftReferenceLetter({
+      menteeName: letterAssignment?.student_name,
+      mentorName: currentUser?.user_metadata?.full_name,
+      since: letterAssignment?.assigned_at,
+      purpose: $('letterPurpose').value,
+      passport: P.buildPassport(passportData, { confirmedOnly: true }),
+    });
+    $('letterMsg').className = 'auth-msg';
+  }
+  $('draftLetterBtn').addEventListener('click', () => {
+    $('letterEditor').style.display = '';
+    $('draftLetterBtn').style.display = 'none';
+    draftLetter();
+    $('letterText').focus();
+  });
+  $('redraftLetterBtn').addEventListener('click', () => {
+    if ($('redraftLetterBtn').dataset.sure !== 'yes') { $('redraftLetterBtn').dataset.sure = 'yes'; $('redraftLetterBtn').textContent = 'This replaces your edits. Click again'; return; }
+    $('redraftLetterBtn').dataset.sure = ''; $('redraftLetterBtn').textContent = 'Start again from the Passport';
+    draftLetter();
+  });
+  $('letterPurpose').addEventListener('change', () => {
+    // Only rewrite automatically if the mentor hasn't started editing yet.
+    if (!$('letterText').dataset.edited) draftLetter();
+  });
+  $('letterText').addEventListener('input', () => { $('letterText').dataset.edited = '1'; });
+  $('downloadLetterBtn').addEventListener('click', () => {
+    const text = $('letterText').value.trim();
+    const msg = $('letterMsg');
+    if (/\[[^\]]*\]/.test(text)) {
+      msg.textContent = 'Replace or delete every [square-bracket] note before downloading.';
+      msg.className = 'auth-msg show error';
+      return;
+    }
+    msg.className = 'auth-msg';
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('letterPrint').innerHTML = `
+      <div class="lp-head"><div class="lp-brand">Inspire Centre CIC · Mentorship &amp; Formation</div>
+        <div class="lp-org">inspirevision.org · inspirecenter_cic@inspireacademic.org</div></div>
+      <div class="lp-date">${escapeHtml(today)}</div>
+      <div class="lp-body">${escapeHtml(text)}</div>
+      <div class="lp-foot">Inspire Centre is a trading name of Inspire Centre for Education and Innovation CIC, a community interest company registered in England and Wales, company number 17401026. Registered office: 128 City Road, London, EC1V 2NX.</div>`;
+    window.print();
+  });
+
   document.getElementById('section-passport').addEventListener('click', (e) => {
     const confirmBtn = e.target.closest('[data-confirm]');
     const returnBtn = e.target.closest('[data-return]');
@@ -587,6 +675,7 @@
       ]);
       if (ppEntries.error) console.warn('Passport entries unavailable:', ppEntries.error);
       passportData = { entries: ppEntries.data || [], goals: goals.data || [], stages: ppStages.data || [] };
+      letterAssignment = assignment;
       renderPassport();
 
       const activeGoal = (goals.data || []).find(g => g.status === 'active');
