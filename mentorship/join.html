@@ -217,6 +217,7 @@
               full_name: fullNameInput.value.trim(),
               mentorship_role: 'mentee',
               is_minor: isMinor,
+              mentee_joined_at: new Date().toISOString(), // new-sign-up alert + welcome email (notify-new-signups.js)
             },
           });
           if (error) {
@@ -253,6 +254,7 @@
               full_name: fullNameInput.value.trim(),
               mentorship_role: 'mentee',
               is_minor: isMinor,
+              mentee_joined_at: new Date().toISOString(), // new-sign-up alert + welcome email (notify-new-signups.js)
             },
           },
         });
