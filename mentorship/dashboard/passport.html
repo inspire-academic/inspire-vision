@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script src="/mentorship/js/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspire Mentorship | My Passport</title>
+  <meta name="description" content="Your Skills &amp; Character Passport: what you have done and who you are becoming, confirmed by your mentor.">
+  <meta name="theme-color" content="#161310">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/mentorship/css/mentorship.css">
+</head>
+<body>
+<div class="app">
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar-brand" href="https://www.inspirevision.org" title="Go to Inspire Vision">
+      <div class="brand-shield">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5v6c0 5.25 3.5 10.15 8 11.35C16.5 21.15 20 16.25 20 11V5L12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-text-top">Inspire</div>
+        <div class="brand-text-sub">Mentorship</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">My Growth</div>
+      <a class="nav-item" href="/mentorship/dashboard/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5l9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="/mentorship/journey.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M9 18h9"/></svg>
+        My Journey
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/goals.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Goals & Plan
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/growth-compass.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Growth Compass
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/wellbeing.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        My Wellbeing
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/vocation/index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>
+        Vocation & Life Pathways <span class="badge badge-muted" style="margin-left:6px;font-size:9px">NEW</span>
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/pathways.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+        Growth Pathways
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/check-in.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Check-Ins
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/journal.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Journal
+      </a>
+      <a class="nav-item" href="/mentorship/resources.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>
+        Resources
+      </a>
+      <a class="nav-item" href="/mentorship/journey.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Challenges
+      </a>
+      <a class="nav-item active" href="/mentorship/dashboard/passport.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/></svg>
+        My Passport
+      </a>
+
+      <div class="nav-section-label">Support & Connect</div>
+      <a class="nav-item" href="/mentorship/dashboard/mentor.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Mentor
+      </a>
+      <a class="nav-item" href="/mentorship/resources.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2.1-2.5 4"/><path d="M12 17h.01"/></svg>
+        Ask for Help
+      </a>
+      <a class="nav-item" href="/mentorship/dashboard/prayer-support.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        Prayer & Support
+      </a>
+      <a class="nav-item" href="/mentorship/stories.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Community
+      </a>
+    </nav>
+
+    <div class="sidebar-cta">
+      <div class="sidebar-cta-bg"></div>
+      <div class="sidebar-cta-content">
+        <div class="sidebar-cta-eyebrow">You were made for more.</div>
+        <div class="sidebar-cta-title">We walk with you.<br>You become who<br>God created.</div>
+        <div class="sidebar-cta-sig">Inspire.</div>
+      </div>
+    </div>
+  </aside>
+  <!-- ══ MAIN ═════════════════════════════════════════════════ -->
+  <main class="main">
+    <header class="topbar">
+      <button class="topbar-menu" id="topbarMenu" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <div class="topbar-welcome">
+        <div class="topbar-greeting" id="topbarGreeting">Welcome back 👋</div>
+        <div class="topbar-sub">Everything you’ve done, confirmed by your mentor.</div>
+      </div>
+      <div class="topbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="topbarSearch" placeholder="Search anything…" aria-label="Search">
+      </div>
+      <div class="topbar-dropdown-wrap">
+        <button class="topbar-bell" id="notifBell" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge" style="display:none"></span>
+        </button>
+        <div class="topbar-dropdown" id="notifDropdown">
+          <div class="topbar-dropdown-title">Notifications</div>
+          <div class="topbar-dropdown-empty">You're all caught up — no new notifications yet.</div>
+        </div>
+      </div>
+      <button class="topbar-theme-toggle" id="themeToggle" type="button" aria-label="Choose your colour theme" title="Choose your colours" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
+      </button>
+      <div class="topbar-dropdown-wrap">
+        <button class="topbar-avatar" id="topbarAvatar" aria-label="Account menu">·</button>
+        <div class="topbar-dropdown" id="profileDropdown">
+          <div class="topbar-dropdown-title" id="profileDropdownName">Account</div>
+          <a class="topbar-dropdown-item" href="/mentorship/change-password.html">Change password</a>
+          <button class="topbar-dropdown-item" id="signOutBtn">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">My Growth</div>
+          <h1 class="page-title">My Passport</h1>
+        </div>
+        <div class="pp-header-actions">
+          <button class="page-cta" id="addEntryBtn">+ Add an entry</button>
+          <button class="auth-btn-secondary pp-download" id="downloadBtn" type="button">Download my Passport</button>
+        </div>
+      </div>
+
+      <div class="card pp-intro" id="ppIntro">
+        <div class="pp-intro-text">
+          Your <strong>Skills &amp; Character Passport</strong> is a record of what you've done and who you're becoming,
+          confirmed by your mentor. Use it for personal statements, job and apprenticeship applications, and Duke of Edinburgh.
+          Goals you complete and careers stages your mentor reviews are added for you.
+        </div>
+        <div class="pp-stats" id="ppStats"></div>
+      </div>
+
+      <div id="setupNote"></div>
+
+      <div class="card pp-form-card" id="entryCard" style="display:none">
+        <div class="card-title" id="entryFormTitle" style="margin-bottom:6px">Add an entry</div>
+        <div class="list-card-desc" style="margin-bottom:14px">Your mentor will confirm it before it goes on your Passport.</div>
+        <div class="auth-msg" id="entryFormMsg" role="alert"></div>
+        <form id="entryForm" novalidate>
+          <div class="auth-field">
+            <label id="kindLabel">What kind of entry is it?</label>
+            <div class="pp-kind-chips" id="kindChips" role="radiogroup" aria-labelledby="kindLabel"></div>
+            <div class="pp-field-err" id="err-kind"></div>
+          </div>
+          <div class="auth-field" id="strengthField" style="display:none">
+            <label for="entryStrength">Which strength does it show?</label>
+            <select id="entryStrength"><option value="">Choose a strength…</option></select>
+            <div class="pp-field-err" id="err-strength"></div>
+          </div>
+          <div class="auth-field">
+            <label for="entryTitle">Title</label>
+            <input id="entryTitle" maxlength="120" placeholder="For example: Helped at the food bank">
+            <div class="pp-field-err" id="err-title"></div>
+          </div>
+          <div class="auth-field">
+            <label for="entryDescription" id="descriptionLabel">Tell us about it</label>
+            <textarea id="entryDescription" maxlength="1000" style="min-height:100px"></textarea>
+            <div class="pp-field-err" id="err-description"></div>
+          </div>
+          <div class="pp-row">
+            <div class="auth-field">
+              <label for="entryDate">When was it? (optional)</label>
+              <input id="entryDate" type="date">
+              <div class="pp-field-err" id="err-happened_on"></div>
+            </div>
+            <div class="auth-field" id="hoursField" style="display:none">
+              <label for="entryHours">Hours (optional)</label>
+              <input id="entryHours" type="number" min="0.5" step="0.5" inputmode="decimal">
+              <div class="pp-field-err" id="err-hours"></div>
+            </div>
+          </div>
+          <button type="submit" class="auth-btn" id="saveEntryBtn">Send to my mentor</button>
+          <button type="button" class="auth-btn-secondary" id="cancelEntryBtn">Cancel</button>
+        </form>
+      </div>
+
+      <div id="passportList">
+        <div class="empty-state"><div class="empty-state-icon">⏳</div>Loading your Passport…</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Printable Passport: built on "Download my Passport", confirmed entries only. -->
+<div id="printView" aria-hidden="true"></div>
+
+<style>
+  .pp-header-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .pp-download { width:auto; margin:0; padding:10px 16px; }
+  .pp-intro { margin-bottom:20px; border-left:3px solid var(--gold); }
+  .pp-intro-text { font-size:14px; color:var(--text-muted); line-height:1.6; }
+  .pp-stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .pp-stat { background:var(--card-bg2); border:1px solid var(--border); border-radius:10px; padding:8px 12px; font-size:13px; color:var(--text); }
+  .pp-stat strong { font-size:16px; margin-right:4px; }
+  .pp-form-card { margin-bottom:20px; max-width:620px; }
+  .pp-kind-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .pp-kind-chips .chip[aria-checked="true"] { background:var(--gold); color:#fff; border-color:var(--gold); }
+  .pp-row { display:flex; gap:14px; flex-wrap:wrap; }
+  .pp-row .auth-field { flex:1; min-width:160px; }
+  .pp-field-err { color:#c0392b; font-size:12px; margin-top:4px; min-height:0; }
+  .pp-section { margin-bottom:22px; }
+  .pp-section-title { font-family:'Fraunces',Georgia,serif; font-size:18px; color:var(--text); margin:0 0 10px; }
+  .pp-status { font-size:11px; font-weight:700; border-radius:999px; padding:3px 9px; white-space:nowrap; }
+  .pp-status.confirmed { background:color-mix(in srgb, #2e8b57 16%, transparent); color:#2e8b57; }
+  .pp-status.pending { background:color-mix(in srgb, var(--gold) 16%, transparent); color:var(--gold); }
+  .pp-status.returned { background:color-mix(in srgb, #c0392b 14%, transparent); color:#c0392b; }
+  .pp-note { margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--card-bg2); font-size:13px; color:var(--text); border-left:3px solid #c0392b; }
+  #printView { display:none; }
+  @media print {
+    .app, .sidebar-backdrop, #themePicker, #themeHint { display:none !important; }
+    #printView { display:block !important; color:#1a1a1a; font-family:Georgia,'Times New Roman',serif; }
+    body { background:#fff !important; }
+    @page { size:A4; margin:16mm; }
+  }
+  .ppp-brand { font-family:Arial,sans-serif; color:#B85C1A; font-size:9pt; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+  .ppp-title { font-size:24pt; margin:4px 0 2px; }
+  .ppp-name { font-size:14pt; margin:0 0 4px; }
+  .ppp-meta { font-family:Arial,sans-serif; font-size:9pt; color:#555; margin:0 0 14px; }
+  .ppp-section { font-size:13pt; color:#7A3D14; border-bottom:1px solid #e2d6c8; padding-bottom:3px; margin:16px 0 6px; page-break-after:avoid; }
+  .ppp-item { font-family:Arial,sans-serif; font-size:10pt; margin:0 0 8px; page-break-inside:avoid; }
+  .ppp-item b { font-size:10.5pt; }
+  .ppp-item .ppp-sub { color:#555; font-size:9pt; }
+  .ppp-foot { font-family:Arial,sans-serif; font-size:8pt; color:#777; margin-top:18px; border-top:1px solid #e2d6c8; padding-top:6px; }
+</style>
+
+<script>
+  // ── NAV ACTIVE + MOBILE DRAWER ──────────────────────────────
+  const sidebarEl = document.getElementById('sidebar');
+  const backdropEl = document.getElementById('sidebarBackdrop');
+  function closeDrawer() { sidebarEl?.classList.remove('mobile-open'); backdropEl?.classList.remove('show'); }
+  function openDrawer()  { sidebarEl?.classList.add('mobile-open'); backdropEl?.classList.add('show'); }
+  document.getElementById('topbarMenu')?.addEventListener('click', () => {
+    sidebarEl?.classList.contains('mobile-open') ? closeDrawer() : openDrawer();
+  });
+  backdropEl?.addEventListener('click', closeDrawer);
+  document.querySelectorAll('.nav-item').forEach(item => { item.addEventListener('click', closeDrawer); });
+
+  // ── NOTIFICATION + PROFILE DROPDOWNS ─────────────────────────
+  const notifDropdown = document.getElementById('notifDropdown');
+  const profileDropdown = document.getElementById('profileDropdown');
+  document.getElementById('notifBell')?.addEventListener('click', (e) => {
+    e.stopPropagation(); notifDropdown?.classList.toggle('show'); profileDropdown?.classList.remove('show');
+  });
+  document.getElementById('topbarAvatar')?.addEventListener('click', (e) => {
+    e.stopPropagation(); profileDropdown?.classList.toggle('show'); notifDropdown?.classList.remove('show');
+  });
+  document.addEventListener('click', () => { notifDropdown?.classList.remove('show'); profileDropdown?.classList.remove('show'); });
+  document.getElementById('signOutBtn')?.addEventListener('click', async () => {
+    try { const db = await getDB(); await db.auth.signOut(); } catch (e) { console.warn('Sign out failed:', e); }
+    window.location.href = 'https://www.inspirevision.org';
+  });
+  document.getElementById('topbarSearch')?.addEventListener('keydown', (e) => {
+    const q = e.target.value.trim();
+    if (e.key === 'Enter' && q) window.location.href = '/mentorship/resources.html?q=' + encodeURIComponent(q);
+  });
+</script>
+
+<script src="/mentorship/js/passport.js"></script>
+<script src="/assets/supabase.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const escapeHtml = s => { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; };
+  const P = window.Passport;
+
+  let dbClient = null;
+  let currentUser = null;
+  let data = { entries: [], goals: [], stages: [] };
+  let tableReady = true;
+  let editingId = null;
+  let chosenKind = '';
+
+  // ── Form ─────────────────────────────────────────────────────
+  $('kindChips').innerHTML = P.ADDABLE.map(k =>
+    `<button type="button" class="chip" role="radio" aria-checked="false" data-kind="${k}">${P.KINDS[k].icon} ${escapeHtml(P.KINDS[k].label)}</button>`).join('');
+  $('entryStrength').insertAdjacentHTML('beforeend',
+    Object.entries(P.STRENGTHS).map(([k, v]) => `<option value="${k}">${escapeHtml(v)}</option>`).join(''));
+
+  function setKind(kind) {
+    chosenKind = kind;
+    document.querySelectorAll('#kindChips .chip').forEach(c => c.setAttribute('aria-checked', String(c.dataset.kind === kind)));
+    $('strengthField').style.display = kind === 'character' ? '' : 'none';
+    $('hoursField').style.display = kind === 'volunteering' ? '' : 'none';
+    $('descriptionLabel').textContent = (P.KINDS[kind] && P.KINDS[kind].prompt) || 'Tell us about it';
+  }
+  $('kindChips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) setKind(c.dataset.kind); });
+
+  function clearErrors() { document.querySelectorAll('.pp-field-err').forEach(el => { el.textContent = ''; }); $('entryFormMsg').className = 'auth-msg'; }
+  function openForm(entry) {
+    clearErrors();
+    editingId = entry ? entry.id : null;
+    $('entryFormTitle').textContent = entry ? 'Edit your entry' : 'Add an entry';
+    $('saveEntryBtn').textContent = entry ? 'Send to my mentor again' : 'Send to my mentor';
+    $('entryTitle').value = entry ? entry.title : '';
+    $('entryDescription').value = entry ? (entry.description || '') : '';
+    $('entryDate').value = entry ? (entry.happened_on || '') : '';
+    $('entryHours').value = entry && entry.hours != null ? entry.hours : '';
+    $('entryStrength').value = entry ? (entry.strength || '') : '';
+    $('entryDate').max = new Date().toISOString().slice(0, 10);
+    setKind(entry ? entry.kind : '');
+    $('entryCard').style.display = 'block';
+    $('entryCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('entryTitle').focus({ preventScroll: true });
+  }
+  function closeForm() { $('entryCard').style.display = 'none'; $('entryForm').reset(); setKind(''); editingId = null; }
+  $('addEntryBtn').addEventListener('click', () => ($('entryCard').style.display === 'none' || editingId) ? openForm(null) : closeForm());
+  $('cancelEntryBtn').addEventListener('click', closeForm);
+
+  $('entryForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    const today = new Date().toISOString().slice(0, 10);
+    const v = P.validateEntry({ kind: chosenKind, title: $('entryTitle').value, description: $('entryDescription').value,
+      happened_on: $('entryDate').value, hours: $('entryHours').value, strength: $('entryStrength').value }, today);
+    if (!v.ok) {
+      Object.entries(v.errors).forEach(([f, m]) => { const el = $('err-' + f); if (el) el.textContent = m; });
+      $('entryFormMsg').textContent = 'Please check the highlighted fields.';
+      $('entryFormMsg').className = 'auth-msg show error';
+      return;
+    }
+    const btn = $('saveEntryBtn');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const table = dbClient.schema('mentorship').from('passport_entries');
+      const row = { ...v.value, status: 'pending', mentor_note: null, reviewed_by: null, reviewed_at: null, updated_at: new Date().toISOString() };
+      const { error } = editingId
+        ? await table.update(row).eq('id', editingId).eq('student_id', currentUser.id)
+        : await table.insert({ ...row, student_id: currentUser.id });
+      if (error) throw error;
+      closeForm();
+      await loadAll();
+      flash('Sent to your mentor. It will appear on your Passport once they confirm it.');
+    } catch (err) {
+      console.warn('Save passport entry failed:', err);
+      $('entryFormMsg').textContent = tableReady ? 'Something went wrong. Please try again.' : 'The Passport is still being set up. Please try again later.';
+      $('entryFormMsg').className = 'auth-msg show error';
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+
+  function flash(text) {
+    $('setupNote').innerHTML = `<div class="auth-msg show success" style="margin-bottom:16px">${escapeHtml(text)}</div>`;
+    setTimeout(() => { if ($('setupNote').textContent.includes(text)) $('setupNote').innerHTML = ''; }, 6000);
+  }
+
+  // ── List ─────────────────────────────────────────────────────
+  function itemMeta(i) {
+    const bits = [];
+    if (i.strengthLabel) bits.push(escapeHtml(i.strengthLabel));
+    if (i.hours) bits.push(`${i.hours} hour${i.hours === 1 ? '' : 's'}`);
+    if (i.date) bits.push(P.formatDate(i.date));
+    if (i.auto) bits.push('Added automatically');
+    return bits.join(' · ');
+  }
+
+  function render() {
+    const { sections, counts } = P.buildPassport(data);
+    $('ppStats').innerHTML = [
+      `<div class="pp-stat"><strong>${counts.confirmed}</strong>on your Passport</div>`,
+      counts.pending ? `<div class="pp-stat"><strong>${counts.pending}</strong>waiting for your mentor</div>` : '',
+      counts.returned ? `<div class="pp-stat"><strong>${counts.returned}</strong>to look at again</div>` : '',
+      counts.volunteeringHours ? `<div class="pp-stat"><strong>${counts.volunteeringHours}</strong>volunteering hours</div>` : '',
+    ].join('');
+    const list = $('passportList');
+    if (!sections.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📘</div>Your Passport is empty for now.<br>
+        Add something you've done, like volunteering, leading something or a course you finished.
+        Goals you complete will appear here automatically.</div>`;
+      return;
+    }
+    list.innerHTML = sections.map(s => `
+      <section class="pp-section" aria-label="${escapeHtml(s.label)}">
+        <h2 class="pp-section-title">${s.icon} ${escapeHtml(s.label)}</h2>
+        ${s.items.map(i => `
+          <div class="list-card" data-entry="${escapeHtml(String(i.id))}">
+            <div class="list-card-top">
+              <div class="list-card-title">${escapeHtml(i.title)}</div>
+              <span class="pp-status ${i.status}">${escapeHtml(i.auto ? 'On your Passport' : (P.STATUS_LABEL[i.status] || i.status))}</span>
+            </div>
+            ${i.description ? `<div class="list-card-desc" style="white-space:pre-wrap">${escapeHtml(i.description)}</div>` : ''}
+            <div class="list-card-meta">${itemMeta(i)}</div>
+            ${i.status === 'returned' && i.mentorNote ? `<div class="pp-note"><strong>Your mentor says:</strong> ${escapeHtml(i.mentorNote)}</div>` : ''}
+            ${!i.auto && i.status !== 'confirmed' ? `<div class="list-card-actions">
+              <button class="list-card-btn primary" data-edit="${escapeHtml(i.id)}">${i.status === 'returned' ? 'Edit and send again' : 'Edit'}</button>
+              <button class="list-card-btn" data-delete="${escapeHtml(i.id)}">Delete</button></div>` : ''}
+          </div>`).join('')}
+      </section>`).join('');
+  }
+
+  $('passportList').addEventListener('click', async (e) => {
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-delete]');
+    if (edit) { const row = data.entries.find(x => x.id === edit.dataset.edit); if (row) openForm(row); return; }
+    if (del) {
+      if (del.dataset.confirming !== 'yes') { del.dataset.confirming = 'yes'; del.textContent = 'Tap again to delete'; return; }
+      del.disabled = true;
+      const { error } = await dbClient.schema('mentorship').from('passport_entries').delete().eq('id', del.dataset.delete).eq('student_id', currentUser.id);
+      if (error) { console.warn('Delete passport entry failed:', error); del.disabled = false; del.textContent = 'Could not delete'; return; }
+      await loadAll();
+    }
+  });
+
+  // ── Download (print to PDF) ──────────────────────────────────
+  function buildPrintView() {
+    const { sections, counts } = P.buildPassport(data, { confirmedOnly: true });
+    const name = currentUser?.user_metadata?.full_name || 'Inspire Mentorship participant';
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('printView').innerHTML = `
+      <div class="ppp-brand">Inspire Centre CIC · Mentorship &amp; Formation</div>
+      <div class="ppp-title">Skills &amp; Character Passport</div>
+      <div class="ppp-name">${escapeHtml(name)}</div>
+      <div class="ppp-meta">Produced ${escapeHtml(today)} · ${counts.confirmed} confirmed ${counts.confirmed === 1 ? 'entry' : 'entries'}${counts.volunteeringHours ? ` · ${counts.volunteeringHours} volunteering hours` : ''}.
+        Every entry has been confirmed by the participant's Inspire mentor or recorded by the Inspire platform.</div>
+      ${sections.length ? sections.map(s => `
+        <div class="ppp-section">${escapeHtml(s.label)}</div>
+        ${s.items.map(i => `<div class="ppp-item"><b>${escapeHtml(i.title)}</b>${i.description ? `<br>${escapeHtml(i.description)}` : ''}
+          <div class="ppp-sub">${[i.strengthLabel, i.hours ? `${i.hours} hours` : '', i.date ? P.formatDate(i.date) : ''].filter(Boolean).map(escapeHtml).join(' · ')}</div></div>`).join('')}`).join('')
+        : '<p class="ppp-item">No confirmed entries yet.</p>'}
+      <div class="ppp-foot">Inspire Centre is a trading name of Inspire Centre for Education and Innovation CIC, a community interest company registered in England and Wales, company number 17401026. To verify this Passport, contact inspirecenter_cic@inspireacademic.org.</div>`;
+  }
+  $('downloadBtn').addEventListener('click', () => { buildPrintView(); window.print(); });
+
+  // ── Load ─────────────────────────────────────────────────────
+  async function loadAll() {
+    const m = dbClient.schema('mentorship');
+    const [entries, goals, stages] = await Promise.all([
+      m.from('passport_entries').select('*').eq('student_id', currentUser.id).order('created_at', { ascending: false }),
+      m.from('goals').select('id, title, description, status, created_at, updated_at').eq('student_id', currentUser.id),
+      m.from('vocation_stage_progress').select('stage, status, mentor_reviewed_at, completed_at, updated_at').eq('student_id', currentUser.id),
+    ]);
+    tableReady = !entries.error;
+    if (entries.error) console.warn('Passport entries unavailable:', entries.error);
+    data = { entries: entries.data || [], goals: goals.data || [], stages: stages.data || [] };
+    if (!tableReady) $('setupNote').innerHTML = '<div class="card" style="margin-bottom:16px">Adding your own entries is being switched on. In the meantime, here’s what’s already on your Passport.</div>';
+    render();
+  }
+
+  (async () => {
+    try {
+      dbClient = await getDB();
+      const { data: { user } } = await dbClient.auth.getUser();
+      if (!user) { window.location.href = '/mentorship/login.html'; return; }
+      currentUser = user;
+      const firstWord = s => (s || '').trim().split(/\s+/)[0] || '';
+      const firstName = firstWord(user.user_metadata?.full_name) || firstWord(user.user_metadata?.name) || 'Friend';
+      $('topbarGreeting').textContent = `Welcome back, ${firstName} 👋`;
+      $('profileDropdownName').textContent = firstName;
+      const avatarEl = $('topbarAvatar');
+      const avatarUrl = user.user_metadata?.avatar_url;
+      if (avatarUrl) { avatarEl.style.backgroundImage = `url('${avatarUrl}')`; avatarEl.style.backgroundSize = 'cover'; avatarEl.textContent = ''; }
+      else avatarEl.textContent = firstName[0]?.toUpperCase() || '?';
+      await loadAll();
+      if (new URLSearchParams(location.search).get('add') === '1') openForm(null);
+    } catch (e) {
+      console.warn('Passport page init failed:', e);
+      $('passportList').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div>We couldn’t load your Passport. Please refresh the page.</div>';
+    }
+  })();
+</script>
+</body>
+</html>

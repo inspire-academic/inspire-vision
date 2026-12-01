@@ -106,6 +106,20 @@ tints). Don't hard-code `#F5F1EA`, `rgba(245,241,234,…)` or
 `rgba(184,92,26,…)`, because they disappear or clash in the light
 themes. To change the default, edit `DEFAULT_THEME` in theme.js.
 
+**2026-12-01 — Skills & Character Passport.** `dashboard/passport.html`
+(the sidebar's old "Achievements" link now points here as "My Passport")
+plus a "Passport" tab on `mentor-portal/mentee-detail.html`. Shared logic
+is in `mentorship/js/passport.js` (also loaded by tests). Completed goals
+and mentor-reviewed Vocation stages are derived at read time, never
+copied. Mentee-added entries live in `mentorship.passport_entries`
+(`supabase/mentorship_schema_v25_skills_passport.sql`): a mentee can only
+write `pending` rows and can't touch a confirmed one; only the mentee's
+active mentor confirms or sends back, via the `review_passport_entry()`
+RPC. There is deliberately no mentor UPDATE policy. The pages and the
+weekly mentor email skip the table quietly if v25 hasn't been run.
+"Download my Passport" is the browser's print-to-PDF of confirmed entries.
+Not built yet: the mentor reference letter, and a parent view.
+
 ## CURRENT FILE STRUCTURE — Mentorship module
 
 As of 2026-07-25, every page below is real and wired to live Supabase —

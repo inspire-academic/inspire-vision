@@ -101,6 +101,7 @@
         <div class="card-label">Active Mentees</div>
         <div class="card-title" id="menteeCount" style="font-size:32px">—</div>
         <a href="/mentorship/mentor-portal/mentees.html" id="attentionPill" class="health-badge health-amber" style="display:none; margin-top:8px; text-decoration:none; width:fit-content"></a>
+        <div id="passportPill" class="health-badge health-amber" style="display:none; margin-top:8px; width:fit-content"></div>
       </div>
 
       <div class="page-eyebrow" style="margin-bottom:12px">Your Mentees</div>
@@ -219,6 +220,7 @@
         <div class="list-card-meta">Paired ${new Date(r.assigned_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</div>
         <div class="list-card-actions">
           <a class="list-card-btn primary" href="/mentorship/mentor-portal/session-notes.html?student=${r.student_id}">Add Session Note</a>
+          <a class="list-card-btn" data-passport-link="${r.student_id}" style="display:none" href="/mentorship/mentor-portal/mentee-detail.html?student=${encodeURIComponent(r.student_id)}&amp;tab=passport"></a>
         </div>
       </div>`).join('');
   }
@@ -284,6 +286,22 @@
         // here rather than reusing that stronger label — this pill covers
         // both severities, and mentees.html's own badges (which do
         // distinguish them) are one click away.
+        // Passport entries waiting for this mentor's confirmation (added
+        // 2026-12-01). Silently skipped if the v25 table isn't there yet.
+        const { data: pending, error: ppErr } = await dbClient.schema('mentorship').from('passport_entries')
+          .select('student_id').eq('status', 'pending').in('student_id', studentIds);
+        if (!ppErr && pending && pending.length) {
+          const byStudent = new Map();
+          pending.forEach(p => byStudent.set(p.student_id, (byStudent.get(p.student_id) || 0) + 1));
+          byStudent.forEach((n, id) => {
+            const link = document.querySelector(`[data-passport-link="${CSS.escape(id)}"]`);
+            if (link) { link.textContent = `Confirm ${n} Passport ${n === 1 ? 'entry' : 'entries'}`; link.style.display = ''; }
+          });
+          const pill = $('passportPill');
+          pill.textContent = `${pending.length} Passport ${pending.length === 1 ? 'entry' : 'entries'} to confirm`;
+          pill.style.display = 'block';
+        }
+
         const quietOrWorse = studentIds.filter(id => computeHealth(latestByStudent.get(id)) !== 'green').length;
         if (quietOrWorse > 0) {
           const pill = $('attentionPill');

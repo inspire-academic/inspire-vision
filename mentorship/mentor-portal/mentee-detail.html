@@ -130,6 +130,7 @@
         <button class="mp-tab" data-tab="help">Help Requests</button>
         <button class="mp-tab" data-tab="message">Send a Nudge</button>
         <button class="mp-tab" data-tab="pulse">Relationship Check-In</button>
+        <button class="mp-tab" data-tab="passport">Passport <span class="badge" id="passportTabCount" style="display:none; margin-left:4px"></span></button>
       </div>
 
       <div class="mp-section active" id="section-goals">
@@ -162,6 +163,16 @@
       </div>
       <div class="mp-section" id="section-pulse">
         <div id="pulseCard"></div>
+      </div>
+      <div class="mp-section" id="section-passport">
+        <div class="card" style="max-width:640px; margin-bottom:20px; border-left:3px solid var(--gold)">
+          <div class="card-title" style="margin-bottom:6px">Skills &amp; Character Passport</div>
+          <div class="list-card-desc">Your mentee adds things they've done. Confirm each one you're happy is true and fairly described; it then goes on the Passport they use for applications and references. If something needs changing, send it back with a short note. Completed goals and the Vocation stages you've reviewed are added automatically.</div>
+        </div>
+        <div class="page-eyebrow" style="margin-bottom:12px">Waiting for you</div>
+        <div id="passportPending"><div class="empty-state"><div class="empty-state-icon">⏳</div>Loading…</div></div>
+        <div class="page-eyebrow" style="margin:24px 0 12px">On their Passport</div>
+        <div id="passportConfirmed"></div>
       </div>
     </div>
   </main>
@@ -202,6 +213,7 @@
   });
 </script>
 
+<script src="/mentorship/js/passport.js"></script>
 <script src="/assets/supabase.js"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -412,6 +424,89 @@
       </div>`).join('');
   }
 
+  // ── Skills & Character Passport (added 2026-12-01) ────────────
+  // Confirm / send back goes through the review_passport_entry() RPC
+  // (mentorship_schema_v25_skills_passport.sql), which re-checks that this
+  // mentor is actively paired with the mentee; there is no direct UPDATE.
+  let passportData = { entries: [], goals: [], stages: [] };
+  function passportMeta(i) {
+    const P = window.Passport;
+    return [i.strengthLabel, i.hours ? `${i.hours} hour${i.hours === 1 ? '' : 's'}` : '', i.date ? P.formatDate(i.date) : '', i.auto ? 'Added automatically' : '']
+      .filter(Boolean).map(escapeHtml).join(' · ');
+  }
+  function renderPassport() {
+    const P = window.Passport;
+    const pending = passportData.entries.filter(e => e.status === 'pending');
+    const count = $('passportTabCount');
+    count.textContent = pending.length; count.style.display = pending.length ? '' : 'none';
+    $('passportPending').innerHTML = pending.length ? pending.map(e => {
+      const k = P.KINDS[e.kind] || { icon: '', label: e.kind };
+      const item = P.buildPassport({ entries: [e] }).sections[0].items[0];
+      return `
+        <div class="list-card" data-passport="${escapeHtml(e.id)}">
+          <div class="list-card-top">
+            <div class="list-card-title">${escapeHtml(e.title)}</div>
+            <span class="badge badge-muted">${k.icon} ${escapeHtml(k.label)}</span>
+          </div>
+          ${e.description ? `<div class="list-card-desc" style="white-space:pre-wrap">${escapeHtml(e.description)}</div>` : ''}
+          <div class="list-card-meta">${passportMeta(item)}</div>
+          <div class="pp-return" style="display:none; margin-top:10px">
+            <div class="auth-field" style="margin-bottom:8px">
+              <label for="note-${escapeHtml(e.id)}">What should they change?</label>
+              <textarea id="note-${escapeHtml(e.id)}" maxlength="500" style="min-height:70px" placeholder="For example: Can you add the dates and what you did there?"></textarea>
+            </div>
+          </div>
+          <div class="auth-msg" data-msg></div>
+          <div class="list-card-actions">
+            <button class="list-card-btn primary" data-confirm="${escapeHtml(e.id)}">Confirm</button>
+            <button class="list-card-btn" data-return="${escapeHtml(e.id)}">Send back</button>
+          </div>
+        </div>`;
+    }).join('') : '<div class="empty-state"><div class="empty-state-icon">✅</div>Nothing waiting for you.</div>';
+
+    const { sections } = P.buildPassport(passportData, { confirmedOnly: true });
+    $('passportConfirmed').innerHTML = sections.length ? sections.map(s => `
+      <div class="list-card-meta" style="margin:10px 0 6px; font-weight:700">${s.icon} ${escapeHtml(s.label)}</div>
+      ${s.items.map(i => `
+        <div class="list-card">
+          <div class="list-card-title">${escapeHtml(i.title)}</div>
+          ${i.description ? `<div class="list-card-desc">${escapeHtml(i.description)}</div>` : ''}
+          <div class="list-card-meta">${passportMeta(i)}</div>
+        </div>`).join('')}`).join('')
+      : '<div class="empty-state"><div class="empty-state-icon">📘</div>Nothing on their Passport yet.</div>';
+  }
+
+  async function reviewPassportEntry(card, id, decision) {
+    const msg = card.querySelector('[data-msg]');
+    const note = decision === 'returned' ? (card.querySelector('textarea')?.value || '').trim() : null;
+    if (decision === 'returned' && !note) {
+      msg.textContent = 'Add a short note so they know what to change.'; msg.className = 'auth-msg show error'; return;
+    }
+    card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    const { error } = await dbClient.schema('mentorship').rpc('review_passport_entry', { entry_id: id, decision, note });
+    if (error) {
+      console.warn('Review passport entry failed:', error);
+      msg.textContent = error.message || 'Could not save that. Please try again.'; msg.className = 'auth-msg show error';
+      card.querySelectorAll('button').forEach(b => { b.disabled = false; });
+      return;
+    }
+    const row = passportData.entries.find(e => e.id === id);
+    if (row) { row.status = decision; row.mentor_note = note; }
+    renderPassport();
+  }
+
+  document.getElementById('section-passport').addEventListener('click', (e) => {
+    const confirmBtn = e.target.closest('[data-confirm]');
+    const returnBtn = e.target.closest('[data-return]');
+    if (confirmBtn) reviewPassportEntry(confirmBtn.closest('.list-card'), confirmBtn.dataset.confirm, 'confirmed');
+    if (returnBtn) {
+      const card = returnBtn.closest('.list-card');
+      const box = card.querySelector('.pp-return');
+      if (box.style.display === 'none') { box.style.display = ''; returnBtn.textContent = 'Send back with this note'; card.querySelector('textarea').focus(); return; }
+      reviewPassportEntry(card, returnBtn.dataset.return, 'returned');
+    }
+  });
+
   // Quick-fill starter texts, not auto-sent — the mentor always reviews/
   // edits before hitting Send. The first template personalizes to the
   // mentee's most recent active goal (e.g. "reading Mere Christianity")
@@ -483,6 +578,16 @@
       renderJournal(journal.data || []);
       renderHelp(help.data || []);
       renderMessages(messages.data || []);
+
+      // Passport: entries (table may not exist until v25 is run), plus the
+      // completed goals and reviewed Vocation stages it's built from.
+      const [ppEntries, ppStages] = await Promise.all([
+        dbClient.schema('mentorship').from('passport_entries').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
+        dbClient.schema('mentorship').from('vocation_stage_progress').select('stage, status, mentor_reviewed_at, completed_at, updated_at').eq('student_id', studentId),
+      ]);
+      if (ppEntries.error) console.warn('Passport entries unavailable:', ppEntries.error);
+      passportData = { entries: ppEntries.data || [], goals: goals.data || [], stages: ppStages.data || [] };
+      renderPassport();
 
       const activeGoal = (goals.data || []).find(g => g.status === 'active');
       const templates = renderTemplates(activeGoal?.title || '', (assignment.student_name || '').trim().split(/\s+/)[0] || '');
