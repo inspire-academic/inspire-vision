@@ -37,6 +37,12 @@
 
     .voc-textarea, .voc-input { width: 100%; background: var(--card-bg2, rgba(255,255,255,.05)); border: 1px solid var(--border-md, rgba(255,255,255,.13)); border-radius: 10px; padding: 11px 14px; font-size: 14px; font-family: inherit; color: var(--text, #F5F1EA); box-sizing: border-box; margin-bottom: 10px; }
     .voc-textarea { min-height: 90px; resize: vertical; }
+    /* Parent report link (added 2026-12-06), same look as the mentee's own panel on dashboard/vocation/report.html. */
+    .voc-link-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .voc-link-box code { flex: 1; min-width: 200px; background: var(--card-bg2, rgba(255,255,255,.06)); padding: 8px 12px; border-radius: 8px; font-size: 12px; word-break: break-all; }
+    .voc-link-status { font-size: 12px; margin-top: 8px; color: var(--text-muted); }
+    .voc-link-status.ok { color: var(--success, #4ade80); }
+    .voc-link-status.err { color: #e5484d; }
     .voc-note-item { padding: 12px; background: var(--card-bg2, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 10px; margin-bottom: 10px; }
     .voc-note-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 
@@ -159,6 +165,7 @@
           <div class="page-eyebrow">Vocation & Life Pathways</div>
           <h1 class="page-title" id="menteeName">Journey Review</h1>
         </div>
+        <button class="list-card-btn primary" id="parentLinkJumpBtn" type="button">Parent report link</button>
       </div>
 
       <div class="voc-stat-grid">
@@ -263,6 +270,19 @@
       </div>
 
       <div class="mp-section" id="section-notes">
+        <div class="card" id="parentLinkCard" style="max-width:640px; margin-bottom:24px">
+          <div class="card-title" style="margin-bottom:6px">Parent Report Link</div>
+          <div class="list-card-desc" style="margin-bottom:14px">A private link to this mentee's Vocation &amp; Life Pathways report for their parents. No sign-in is needed, and it always shows the latest progress. Only your notes ticked "Share this with the mentee" appear in it; their Discover answers don't. If the mentee already made a link, you get the same one.</div>
+          <input class="voc-input" id="parentLinkEmail" type="email" placeholder="Parent's email (optional, we'll email them the link)">
+          <button class="list-card-btn primary" id="parentLinkBtn" type="button">Get parent link</button>
+          <div class="voc-link-box" id="parentLinkBox" style="display:none">
+            <code id="parentLinkText"></code>
+            <button class="list-card-btn" id="parentLinkCopyBtn" type="button">Copy</button>
+            <a class="list-card-btn" id="parentLinkOpen" href="#" target="_blank" rel="noopener">Open</a>
+          </div>
+          <div class="voc-link-status" id="parentLinkStatus" role="status"></div>
+        </div>
+
         <div class="card" style="max-width:640px; margin-bottom:24px">
           <div class="card-title" style="margin-bottom:6px">Add an Observation</div>
           <div class="list-card-desc" style="margin-bottom:14px">Private by default — you decide what, if anything, gets shared with the mentee (and later, the parent report).</div>
@@ -314,9 +334,58 @@
     btn.classList.add('active');
     document.getElementById('section-' + btn.dataset.tab).classList.add('active');
   });
+
+  // Parent report link (added 2026-12-06). Calls the same function the
+  // mentee's report page uses; it checks server-side that the caller is
+  // this mentee's active mentor before making or returning a link.
+  document.getElementById('parentLinkJumpBtn').addEventListener('click', () => {
+    document.querySelector('.mp-tab[data-tab="notes"]')?.click();
+    document.getElementById('parentLinkCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('parentLinkBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('parentLinkBtn');
+    const statusEl = document.getElementById('parentLinkStatus');
+    const email = document.getElementById('parentLinkEmail').value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      statusEl.className = 'voc-link-status err'; statusEl.textContent = "That email address doesn't look right."; return;
+    }
+    const sid = new URLSearchParams(window.location.search).get('student');
+    btn.disabled = true; btn.textContent = 'Getting link…';
+    statusEl.className = 'voc-link-status'; statusEl.textContent = '';
+    try {
+      const db = await getDB();
+      const { data: { session } } = await db.auth.getSession();
+      const res = await fetch('/.netlify/functions/vocation-parent-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+        body: JSON.stringify({ studentId: sid, parentEmail: email || undefined }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.url) throw new Error(result.error || 'Could not get the link.');
+      document.getElementById('parentLinkText').textContent = result.url;
+      document.getElementById('parentLinkOpen').href = result.url;
+      document.getElementById('parentLinkBox').style.display = 'flex';
+      statusEl.className = 'voc-link-status ok';
+      statusEl.textContent = email
+        ? (result.emailSent ? `Link ready and emailed to ${email}.` : 'Link ready, but the email could not be sent. Copy the link and send it yourself.')
+        : 'Link ready. Copy it to send to the parents.';
+    } catch (e) {
+      statusEl.className = 'voc-link-status err';
+      statusEl.textContent = e.message || 'Something went wrong.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Get parent link';
+    }
+  });
+  document.getElementById('parentLinkCopyBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('parentLinkCopyBtn');
+    try { await navigator.clipboard.writeText(document.getElementById('parentLinkText').textContent); btn.textContent = 'Copied'; }
+    catch { btn.textContent = 'Copy failed'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
 </script>
 
 <script src="/assets/supabase.js"></script>
+<script src="/mentorship/js/account-menu.js"></script>
 <script src="/mentorship/js/vocation-discover-content.js"></script>
 <script>
   const $ = id => document.getElementById(id);
