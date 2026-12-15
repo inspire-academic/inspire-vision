@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Organiser view for "Just Come & Simply Be" sign-ups. Served at /simply-be/organiser.
-     Opened with a private link: /simply-be/organiser#key=<key>. The key stays in the URL
-     fragment (never sent to the server as a URL, so not in logs or analytics) and is POSTed to
-     netlify/functions/organiser-simply-be.js, which only ever returns this event's rows. Read-only. -->
+     Organisers sign in with their existing Inspire account (Academic and Vision share one Supabase
+     login). netlify/functions/organiser-simply-be.js checks the session and that the email is on
+     SIMPLY_BE_ORGANISERS (or ADMIN_EMAILS), then returns only this event's rows. Read-only. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -16,6 +16,7 @@
 <style>
 :root{--pink:#E4205F;--pink-soft:#FFF0F5;--sky:#2c79b8;--ink:#1B1B2F;--muted:#5E6275;--line:#E6E3EC;--bg:#F6F5FA}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
 button,input,select{font:inherit}
 a{color:var(--sky)}
@@ -44,6 +45,19 @@ td .sub{color:var(--muted);font-size:.8rem}
 .empty,.msg{padding:40px 20px;text-align:center;color:var(--muted)}
 .msg.err{color:#9f1e2c}
 .note{margin:14px 0 30px;font-size:.8rem;color:var(--muted)}
+.who-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:.85rem}
+.who-bar button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
+.login{max-width:420px;margin:-14px auto 40px;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(27,27,47,.12);padding:28px}
+.login h2{margin:0 0 4px;font-family:Fredoka,sans-serif;font-size:1.6rem}
+.login p{margin:0 0 18px;color:var(--muted);font-size:.9rem}
+.login label{display:block;font-weight:700;font-size:.84rem;margin-bottom:5px}
+.login input{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:14px}
+.login input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px rgba(228,32,95,.12)}
+.login .btn{width:100%;background:var(--pink);min-height:50px}
+.login .btn:disabled{opacity:.65;cursor:wait}
+.login .forgot{display:block;margin-top:14px;text-align:center;font-size:.86rem;font-weight:700}
+.login .lerr{display:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#fff1f2;color:#9f1e2c;font-weight:600;font-size:.88rem}
+.login .lerr.show{display:block}
 @media(max-width:720px){
   .stats{grid-template-columns:1fr 1fr}
   table,thead,tbody,tr,td{display:block}
@@ -60,9 +74,24 @@ td .sub{color:var(--muted);font-size:.8rem}
     <small>Organiser view · private</small>
     <h1>Just Come &amp; Simply Be: sign-ups</h1>
     <p>Sat 10 April 2027 · Bridge Manor Hotel &amp; Spa, Chatham</p>
+    <div class="who-bar" id="whoBar" hidden><span>Signed in as <b id="whoEmail"></b></span><button type="button" id="signOut">Sign out</button></div>
   </div>
 </header>
 <main class="wrap">
+  <section class="login" id="login" hidden>
+    <h2>Organiser sign-in</h2>
+    <p>Use the email and password you use for Inspire Academic.</p>
+    <form id="loginForm">
+      <div class="lerr" id="loginErr" role="alert"></div>
+      <label for="lEmail">Email</label>
+      <input id="lEmail" type="email" autocomplete="username" required>
+      <label for="lPass">Password</label>
+      <input id="lPass" type="password" autocomplete="current-password" required>
+      <button class="btn" id="lBtn" type="submit">Sign in</button>
+    </form>
+    <a class="forgot" href="/mentorship/forgot-password.html" id="forgot">Forgot your password?</a>
+  </section>
+  <div id="app" hidden>
   <div class="stats" id="stats" hidden>
     <div class="stat"><b id="sTotal">0</b><span>Registrations</span></div>
     <div class="stat"><b id="sPlaces">0</b><span>Places requested</span></div>
@@ -88,13 +117,14 @@ td .sub{color:var(--muted);font-size:.8rem}
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <p class="note">This page is private to the event organisers: please don't forward the link. It shows only Simply Be sign-ups and can't change anything. Each person has been told we'll contact them with booking details.</p>
+  <p class="note">Only the event's organisers can see this list. It shows Simply Be sign-ups only and can't change anything. Each person has been told we'll contact them with booking details. Please sign out when you're done on a shared device.</p>
+  </div>
 </main>
 
+<script src="/assets/supabase.js"></script>
 <script>
 (function () {
   var ROLE = { attend: 'Come along', group: 'Bring friends', updates: 'Hear more first', partner: 'Support / sponsor' };
-  var key = (location.hash.match(/key=([^&]+)/) || [])[1] || '';
   var all = [];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -144,17 +174,64 @@ td .sub{color:var(--muted);font-size:.8rem}
     $('sOther').textContent = all.filter(function (r) { return r.role === 'updates' || r.role === 'partner'; }).length;
   }
 
-  function load() {
-    $('msg').hidden = false; $('msg').className = 'msg'; $('msg').textContent = 'Loading sign-ups…';
-    fetch('/.netlify/functions/organiser-simply-be', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key }) })
-      .then(function (res) { return res.json().then(function (b) { if (!res.ok) throw new Error(b.error || 'Could not load sign-ups.'); return b; }); })
-      .then(function (b) {
-        all = b.registrations || [];
-        $('stats').hidden = false; $('bar').hidden = false;
-        stats(); render();
-      })
-      .catch(function (err) { $('tbl').hidden = true; $('msg').hidden = false; $('msg').className = 'msg err'; $('msg').textContent = err.message; });
+  function showLogin(errText) {
+    $('app').hidden = true; $('whoBar').hidden = true; $('login').hidden = false;
+    $('loginErr').textContent = errText || '';
+    $('loginErr').classList.toggle('show', !!errText);
   }
+
+  // Loads the list for the current session. 401 → sign in again; 403 → signed
+  // in, but not an organiser (shown on the sign-in card so they can switch account).
+  async function load() {
+    var db = await getDB();
+    var s = (await db.auth.getSession()).data.session;
+    if (!s) { showLogin(); return; }
+    $('login').hidden = true; $('app').hidden = false;
+    $('msg').hidden = false; $('msg').className = 'msg'; $('msg').textContent = 'Loading sign-ups…';
+    try {
+      var res = await fetch('/.netlify/functions/organiser-simply-be', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: '{}'
+      });
+      var b = await res.json();
+      if (res.status === 401) { await db.auth.signOut(); showLogin(b.error); return; }
+      if (res.status === 403) { showLogin(b.error + ' (Signed in as ' + s.user.email + '. Sign in below with your organiser email to switch.)'); return; }
+      if (!res.ok) throw new Error(b.error || 'Could not load sign-ups.');
+      all = b.registrations || [];
+      $('whoEmail').textContent = b.signedInAs || s.user.email; $('whoBar').hidden = false;
+      $('stats').hidden = false; $('bar').hidden = false;
+      stats(); render();
+    } catch (err) {
+      $('tbl').hidden = true; $('msg').hidden = false; $('msg').className = 'msg err'; $('msg').textContent = err.message;
+    }
+  }
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = $('lBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+    $('loginErr').classList.remove('show');
+    try {
+      var db = await getDB();
+      var r = await db.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+      if (r.error) { showLogin('That email and password did not match. Please try again, or reset your password below.'); return; }
+      $('lPass').value = '';
+      await load();
+    } catch (err) {
+      showLogin('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Sign in';
+    }
+  });
+
+  $('signOut').addEventListener('click', async function () {
+    var db = await getDB(); await db.auth.signOut();
+    all = []; $('rows').innerHTML = ''; showLogin();
+  });
+
+  // Carry the typed email to the shared forgot-password page (same as mentorship/login.html).
+  $('forgot').addEventListener('click', function () {
+    var em = $('lEmail').value.trim();
+    if (em) sessionStorage.setItem('mentorship-reset-email', em);
+  });
 
   function csv() {
     var head = ['Registered', 'Name', 'Email', 'Phone', 'Wants to', 'Places', 'Town', 'Notes'];
@@ -174,8 +251,9 @@ td .sub{color:var(--muted);font-size:.8rem}
   $('refresh').addEventListener('click', load);
   $('csv').addEventListener('click', csv);
 
-  if (!key) { $('msg').className = 'msg err'; $('msg').textContent = 'This page needs the private organiser link. Please ask Inspire to send it to you.'; }
-  else load();
+  // Drop any old "#key=" from the address bar; links with keys no longer work.
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  load();
 })();
 </script>
 </body>
