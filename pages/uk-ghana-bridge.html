@@ -56,8 +56,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .top-cta:hover{background:var(--gold-bright)}
 
 /* Hero */
-.hero-img{width:100%;aspect-ratio:1194/424;max-height:520px;object-fit:cover;object-position:center 30%;background:#9cc3e6}
-.hero-card{position:relative;margin:-70px auto 0;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:clamp(26px,4vw,48px);border-top:5px solid var(--gold)}
+/* The whole panorama, never cropped: Big Ben on the left, the Independence
+   Arch on the right. Capped near the image's own width so it isn't blown up
+   past its resolution; the navy band fills the sides on wide screens. */
+.hero-band{background:var(--navy)}
+.hero-img{display:block;width:100%;max-width:1240px;height:auto;margin:0 auto;aspect-ratio:1194/424}
+.hero-card{position:relative;margin:28px auto 0;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:clamp(26px,4vw,48px);border-top:5px solid var(--gold)}
 .flag-strip{position:absolute;top:-5px;right:28px;display:flex;height:5px;width:90px}
 .flag-strip span{flex:1}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 12px;border-radius:999px;background:var(--gold-soft);color:#8a6410;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
@@ -151,8 +155,7 @@ footer a{color:#fff}
   .reg-aside{position:static;order:2}
 }
 @media(max-width:600px){
-  .hero-img{aspect-ratio:620/424}
-  .hero-card{margin-top:-36px;border-radius:20px}
+  .hero-card{margin-top:18px;border-radius:20px}
   .opts,.row{grid-template-columns:1fr}
   .brand span{display:none}
   .hero-btns .btn{width:100%}
@@ -171,11 +174,10 @@ footer a{color:#fff}
 </header>
 
 <main>
-  <picture>
-    <source media="(max-width:600px)" srcset="/assets/images/programmes/uk-ghana-bridge/hero-mobile.jpg" width="620" height="424">
+  <div class="hero-band">
     <img class="hero-img" src="/assets/images/programmes/uk-ghana-bridge/hero-wide.jpg" width="1194" height="424"
        alt="Young Ghanaian scientists and professionals, with London's Big Ben on one side and Accra's Independence Arch on the other, joined by a bridge of light">
-  </picture>
+  </div>
 
   <div class="wrap">
     <div class="hero-card">
