@@ -769,6 +769,30 @@
       .hero h1 { font-size: clamp(1.85rem, 9vw, 2.2rem); }
       .footer-inner { grid-template-columns: 1fr; }
     }
+    /* ── FEATURED PROGRAMME: UK–Ghana Bridging (pages/uk-ghana-bridge.html, /ghana) ── */
+    .featured-pill {
+      display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.4rem;
+      padding: 0.5rem 1rem 0.5rem 0.6rem; border-radius: 999px; text-decoration: none;
+      background: rgba(10,22,40,0.55); border: 1px solid rgba(224,170,34,0.65); color: var(--white);
+      font-size: 0.82rem; font-weight: 600; backdrop-filter: blur(6px); transition: background 0.2s;
+    }
+    .featured-pill:hover { background: rgba(10,22,40,0.8); }
+    .featured-pill b { background: var(--gold); color: var(--navy); border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .featured { background: #0F2040; padding: 3.5rem 3rem; }
+    .featured-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: center; }
+    .featured-img { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .featured-img img { display: block; width: 100%; height: auto; transition: transform 0.6s ease; }
+    .featured-img:hover img { transform: scale(1.03); }
+    .featured-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem; }
+    .featured-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2fb36a; box-shadow: 0 0 0 4px rgba(47,179,106,0.2); }
+    .featured h2 { font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; color: var(--white); margin-bottom: 0.9rem; }
+    .featured p { color: rgba(255,255,255,0.75); line-height: 1.7; margin-bottom: 1.1rem; font-size: 0.95rem; }
+    .featured-roles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; }
+    .featured-roles span { font-size: 0.78rem; font-weight: 600; color: var(--white); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 0.35rem 0.8rem; }
+    @media (max-width: 900px) {
+      .featured { padding: 2.5rem 1.5rem; }
+      .featured-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
   </style>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50e9f3f9548a4ce3bb5af6208dd5899d"}'></script>
 </head>
@@ -827,6 +851,7 @@
     <div class="hero-bg"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
+      <a class="featured-pill" href="/ghana"><b>Featured</b>UK–Ghana Bridging Programme: register your interest →</a>
       <div class="hero-eyebrow">A Movement for Human Flourishing</div>
       <h1>Reforming Minds.<br>Renewing Hearts.<br><span class="gold">Rebuilding Nations.</span></h1>
       <p class="hero-desc">A movement dedicated to raising men and women of character, competence, wisdom, and purpose who will shape the future of their communities, nations, and the world.</p>
@@ -838,6 +863,22 @@
           </span>
           Watch Our Story
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROGRAMME: UK–Ghana Scientific & Professional Bridging Programme -->
+  <section class="featured" id="featured-programme" aria-labelledby="featured-title">
+    <div class="featured-inner">
+      <a class="featured-img" href="/ghana" tabindex="-1" aria-hidden="true">
+        <img src="assets/images/programmes/uk-ghana-bridge/og.jpg" width="1200" height="630" loading="lazy" alt="">
+      </a>
+      <div>
+        <div class="featured-tag">Featured programme · Now registering</div>
+        <h2 id="featured-title">UK–Ghana Scientific &amp; Professional Bridging Programme</h2>
+        <p>From knowledge to capability: a Ghana–UK bridge for science, technical capability, mentorship and the next generation. For students in Ghana, UK–Ghana diaspora youth, graduates and professionals.</p>
+        <div class="featured-roles"><span>Be mentored</span><span>Become a mentor</span><span>Share your expertise</span><span>Partner with us</span></div>
+        <a href="/ghana" class="btn-primary">Register your interest →</a>
       </div>
     </div>
   </section>
