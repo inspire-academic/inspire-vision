@@ -52,6 +52,18 @@
       width: 100%;
       height: auto;
     }
+    /* Upcoming programmes: real, live register-interest pages shown above
+       the concept mockup. Add a .prog card per programme. */
+    .upcoming { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 0.5rem; }
+    .upcoming h2 { margin: 0 0 0.9rem; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #E4205F; }
+    .prog { display: grid; grid-template-columns: 170px 1fr; gap: 1.25rem; align-items: center; padding: 1rem; border: 1px solid #F3D3DF; border-radius: 18px; background: linear-gradient(120deg, #FFF0F5, #EAF5FC); text-decoration: none; color: #1B1B2F; transition: box-shadow 0.2s, transform 0.2s; }
+    .prog:hover { box-shadow: 0 14px 34px rgba(228,32,95,0.16); transform: translateY(-2px); }
+    .prog img { width: 100%; height: auto; border-radius: 12px; }
+    .prog h3 { margin: 0 0 0.25rem; font-size: 1.35rem; }
+    .prog .meta { margin: 0 0 0.5rem; font-weight: 700; font-size: 0.9rem; color: #2c79b8; }
+    .prog p { margin: 0 0 0.8rem; font-size: 0.92rem; color: #4b4f62; }
+    .prog .go { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 999px; background: #E4205F; color: #fff; font-weight: 800; font-size: 0.88rem; }
+    @media (max-width: 560px) { .prog { grid-template-columns: 1fr; } .prog img { max-width: 240px; margin: 0 auto; } }
   </style>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50e9f3f9548a4ce3bb5af6208dd5899d"}'></script>
 </head>
@@ -60,6 +72,18 @@
     <span><strong>Design preview</strong> — Inspire Health &amp; Wellbeing is still in development. What you're seeing is a concept mockup, not a live site.</span>
     <a href="../index.html">&larr; Back to Inspire Vision</a>
   </div>
+  <section class="upcoming" aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title">Upcoming programme · Registering interest now</h2>
+    <a class="prog" href="/simply-be">
+      <img src="../assets/images/health/simply-be/flyer-small.jpg" width="600" height="800" alt="Just Come & Simply Be flyer" loading="lazy">
+      <div>
+        <h3>Just Come &amp; Simply Be: A Time to Rest</h3>
+        <p class="meta">Sat 10 April 2027 · 9:30am–4:30pm · Bridge Manor Hotel &amp; Spa, Chatham</p>
+        <p>A day full of restful adventures, food, chats, and space to rest and be you. Hosted by Josephine and Deborah. Charge up, not burn out.</p>
+        <span class="go">Register your interest →</span>
+      </div>
+    </a>
+  </section>
   <figure class="preview-figure">
     <img src="../assets/images/health/inspire-health-landing-placeholder.png" alt="Inspire Health & Wellbeing website design concept" />
   </figure>

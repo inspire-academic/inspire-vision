@@ -20,10 +20,10 @@ const LEGAL_FOOTER = 'Inspire Centre is a trading name of Inspire Centre for Edu
 const escapeHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const firstName = fullName => escapeHtml((fullName || '').trim().split(/\s+/)[0] || 'there');
 
-// cicEmailHtml({ preheader, bodyHtml }) — a complete HTML email: the
+// cicEmailHtml({ preheader, bodyHtml, unit }) — a complete HTML email (unit, already-escaped HTML, is the line under "Inspire Centre CIC" in the signature; defaults to Mentorship & Formation): the
 // message (already-escaped HTML), then the CIC signature block and footer.
 // Table layout + inline styles because email clients ignore most CSS.
-function cicEmailHtml({ preheader = '', bodyHtml }) {
+function cicEmailHtml({ preheader = '', bodyHtml, unit = 'Mentorship &amp; Formation' }) {
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -39,7 +39,7 @@ ${bodyHtml}
 <td style="padding:0 14px 0 0;vertical-align:middle"><a href="https://www.inspirevision.org" target="_blank"><img src="${LOGO_URL}" alt="Inspire Vision" width="150" style="display:block;border:0;width:150px;height:auto"></a></td>
 <td style="padding:0 0 0 14px;vertical-align:middle;border-left:2px solid #B85C1A">
 <div style="font-size:14px;font-weight:bold;color:#0A1628">Inspire Centre CIC</div>
-<div style="color:#555555;padding:2px 0 6px">Mentorship &amp; Formation</div>
+<div style="color:#555555;padding:2px 0 6px">${unit}</div>
 <div><a href="https://www.inspirevision.org" target="_blank" style="color:#B85C1A;text-decoration:none">www.inspirevision.org</a></div>
 <div><a href="mailto:${MENTORSHIP_REPLY_TO}" style="color:#B85C1A;text-decoration:none">${MENTORSHIP_REPLY_TO}</a></div>
 </td></tr></table>
