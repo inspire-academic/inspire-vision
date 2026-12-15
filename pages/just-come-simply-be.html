@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<!-- Just Come & Simply Be: "A Time to Rest" (Inspire Health & Wellbeing upcoming programme).
+     Served at /simply-be and /just-come-simply-be (netlify.toml); linked from pages/inspire-health.html.
+     Not featured on the homepage, by request. Saves to vision.registrations (source = 'just-come-simply-be')
+     with the anon key, then calls notify-simply-be: same pattern as pages/uk-ghana-bridge.html.
+     Registering interest is not a booking: payment/booking is still to be decided (possibly Eventbrite). -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Just Come &amp; Simply Be: A Time to Rest | Register Your Interest | Inspire Health &amp; Wellbeing</title>
+<meta name="description" content="Saturday 10 April 2027, Bridge Manor Hotel & Spa, Chatham, Kent. A day full of restful adventures, food, chats and space to rest and be you. Register your interest.">
+<link rel="canonical" href="https://inspirevision.org/simply-be">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Inspire Health & Wellbeing">
+<meta property="og:title" content="Just Come & Simply Be: A Time to Rest">
+<meta property="og:description" content="Sat 10 April 2027 · Bridge Manor Hotel & Spa, Chatham. A day of restful adventures, food, chats and space to be you. Register your interest.">
+<meta property="og:url" content="https://inspirevision.org/simply-be">
+<meta property="og:image" content="https://inspirevision.org/assets/images/health/simply-be/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Just Come & Simply Be: A Time to Rest">
+<meta name="twitter:description" content="Sat 10 April 2027 · Chatham, Kent. Charge up, not burn out. Register your interest.">
+<meta name="twitter:image" content="https://inspirevision.org/assets/images/health/simply-be/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#E4205F; --pink-2:#F0457E; --pink-soft:#FFF0F5;
+  --sky:#3E8FCB; --sky-soft:#EAF5FC; --sun:#FF8A00;
+  --ink:#1B1B2F; --muted:#5E6275; --line:#E6E3EC; --bg:#FBFAFD;
+  --display:'Fredoka',system-ui,sans-serif; --body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --shadow:0 24px 60px rgba(27,27,47,.13);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--ink);line-height:1.6;background:var(--bg)}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{width:min(calc(100% - 32px),1140px);margin:0 auto}
+
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:.86rem;color:var(--ink)}
+.brand img{height:42px;width:auto}
+.top-cta{padding:10px 18px;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:.86rem;text-decoration:none;white-space:nowrap}
+.top-cta:hover{background:var(--pink-2)}
+
+.hero{background:linear-gradient(180deg,#5aa6dc 0%,#9fd0ef 55%,var(--bg) 100%);padding:44px 0 56px;overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;top:-90px;right:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFB43A,var(--sun) 60%,#F05A00);opacity:.9}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 12px;border-radius:999px;background:#fff;color:var(--pink);font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:0;font-family:var(--display);font-weight:700;color:#fff;font-size:clamp(2.6rem,6vw,4.4rem);line-height:.98;letter-spacing:.005em;text-shadow:0 3px 0 var(--pink),0 8px 24px rgba(160,10,60,.3)}
+h1 .amp{color:var(--pink);text-shadow:0 3px 0 #fff}
+.question{margin:16px 0 0;font-size:clamp(1.1rem,2vw,1.35rem);font-weight:700;color:var(--ink)}
+.theme{display:inline-block;margin:18px 0 0;padding:10px 18px;border:2px solid var(--ink);border-radius:14px;background:rgba(255,255,255,.75);font-weight:800;font-size:1.1rem;letter-spacing:.02em}
+.theme small{display:block;color:var(--pink);font-size:.72rem;letter-spacing:.14em}
+.lede{margin:14px 0 0;max-width:540px;font-weight:600;color:#26324a}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:10px 22px;margin:22px 0 0;padding:16px 18px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(27,27,47,.08);width:fit-content;max-width:100%}
+.fact{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.3}
+.fact svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--pink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fact b{display:block}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
+.btn-pink{background:var(--pink);color:#fff;box-shadow:0 12px 26px rgba(228,32,95,.32)}
+.btn-pink:hover{background:var(--pink-2)}
+.btn-white{background:#fff;color:var(--ink)}
+.flyer{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);transform:rotate(1.5deg);background:#fff;padding:8px;max-width:440px;margin-left:auto}
+.flyer img{border-radius:16px;width:100%;height:auto}
+.flyer-note{text-align:right;font-size:.8rem;margin:10px 0 0;color:#34405a}
+.flyer-note a{font-weight:700}
+
+section{padding:60px 0 0}
+.sec-head{max-width:700px;margin-bottom:24px}
+.sec-head .eyebrow{margin:0 0 6px;color:var(--pink);font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sec-head h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.12}
+.sec-head p{margin:8px 0 0;color:var(--muted)}
+.expect{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.ex .ico{font-size:1.7rem;margin-bottom:8px}
+.ex h3{margin:0 0 4px;font-size:1.02rem}
+.ex p{margin:0;color:var(--muted);font-size:.9rem}
+.verse{margin:26px 0 0;padding:18px 22px;border-left:4px solid var(--pink);background:var(--pink-soft);border-radius:0 14px 14px 0;font-weight:700}
+.verse span{color:var(--pink)}
+.hosts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.host{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.host .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--pink),var(--pink-2));color:#fff;font-family:var(--display);font-size:1.5rem;font-weight:700;flex-shrink:0}
+.host b{display:block;font-size:1.05rem}
+.host span{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;margin-top:18px;padding:10px 18px;border-radius:12px;background:var(--pink);color:#fff;font-weight:800;letter-spacing:.04em}
+
+.register{padding:60px 0 72px}
+.reg-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:start}
+.aside{background:linear-gradient(160deg,#2c79b8,#4c9fd8);color:#fff;border-radius:22px;padding:28px;position:sticky;top:84px}
+.aside h2{margin:0 0 10px;font-family:var(--display);font-size:1.6rem}
+.aside ol{margin:0;padding-left:20px}
+.aside li{margin-bottom:10px}
+.aside .call{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.3);font-size:.9rem}
+.aside .call a{font-weight:800;text-decoration:none;white-space:nowrap}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(22px,3.5vw,36px)}
+.form-card h2{margin:0;font-family:var(--display);font-size:1.9rem}
+.form-card .intro{margin:6px 0 20px;color:var(--muted)}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:800;margin-bottom:10px;font-size:.95rem}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt label{display:block;height:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.92rem;line-height:1.35}
+.opt label b{display:block}
+.opt label small{color:var(--muted)}
+.opt input:checked+label{border-color:var(--pink);background:var(--pink-soft);box-shadow:0 0 0 3px rgba(228,32,95,.15)}
+.opt input:focus-visible+label{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.group{margin-bottom:14px}
+.group label{display:block;margin-bottom:5px;font-weight:700;font-size:.84rem}
+.group .hint{font-weight:500;color:var(--muted)}
+.control{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea.control{min-height:100px;resize:vertical}
+.control:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px rgba(228,32,95,.12)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px;font-size:.88rem}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--pink);flex-shrink:0}
+.submit{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:4px;box-shadow:0 12px 26px rgba(228,32,95,.28)}
+.submit:hover{background:var(--pink-2)}
+.submit:disabled{opacity:.65;cursor:wait}
+.small-note{margin:12px 0 0;text-align:center;font-size:.8rem;color:var(--muted)}
+.status{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.9rem;font-weight:600}
+.status.error{display:block;color:#9f1e2c;background:#fff1f2;border:1px solid #f5c2c7}
+.done{display:none;text-align:center;padding:20px 6px}
+.done.show{display:block}
+.done:focus{outline:none}
+.done .tick{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font-size:2rem}
+.done h2{margin:0 0 8px}
+.done p{color:var(--muted);max-width:460px;margin:0 auto 18px}
+.btn-wa{background:#25D366;color:#073b1d}
+
+footer{background:#1B1B2F;color:rgba(255,255,255,.72);padding:30px 0;font-size:.86rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+footer a{color:#fff}
+
+@media(max-width:960px){
+  .hero-grid,.reg-grid{grid-template-columns:1fr}
+  .flyer{margin:0 auto;transform:none}
+  .flyer-note{text-align:center}
+  .expect{grid-template-columns:1fr 1fr}
+  .aside{position:static;order:2}
+}
+@media(max-width:600px){
+  .facts{grid-template-columns:1fr}
+  .expect,.hosts,.opts,.row{grid-template-columns:1fr}
+  .hero-btns .btn{width:100%}
+  .brand span{display:none}
+  .hero::after{width:170px;height:170px;top:-60px;right:-60px}
+}
+</style>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50e9f3f9548a4ce3bb5af6208dd5899d"}'></script>
+</head>
+<body>
+<a class="visually-hidden" href="#register">Skip to the registration form</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/pages/inspire-health.html"><img src="/assets/images/health/pink-powerful/inspire-health-logo.png" alt="Inspire Health & Wellbeing" width="49" height="42"><span>Inspire Health &amp; Wellbeing</span></a>
+    <a class="top-cta" href="#register">Register interest →</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-top:44px">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">Upcoming programme · Inspire Health &amp; Wellbeing</p>
+        <h1>Just Come <span class="amp">&amp;</span><br>Simply Be</h1>
+        <p class="question">What would it take for you to rest?</p>
+        <div class="theme"><small>THEME</small>A Time to Rest</div>
+        <p class="lede">A day full of restful adventures, food, chats, and space to rest and be you.</p>
+        <div class="facts">
+          <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Sat 10 April 2027</b></span></div>
+          <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>9:30am – 4:30pm</b></span></div>
+          <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>Bridge Manor Hotel &amp; Spa</b>Chatham, Kent ME5 9AX</span></div>
+        </div>
+        <div class="hero-btns">
+          <a class="btn btn-pink" href="#register">Register your interest →</a>
+          <a class="btn btn-white" href="#about">What's the day about?</a>
+        </div>
+      </div>
+      <div>
+        <div class="flyer">
+          <img src="/assets/images/health/simply-be/flyer.jpg" width="1200" height="1600"
+               alt="Just Come & Simply Be flyer. Theme: A Time to Rest. Hosts Josephine (Executive & Leadership Coach) and Deborah (Health & Wellbeing Expert). Saturday 10 April 2027, 9:30am to 4:30pm, Bridge Manor Hotel & Spa, Chatham, Kent ME5 9AX. RSVP 07950 906 390 or 07850 017892.">
+        </div>
+        <p class="flyer-note"><a href="/assets/images/health/simply-be/flyer.jpg" target="_blank" rel="noopener">Open the full flyer</a> to save or share it</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Charge up, not burn out</p>
+        <h2>A day to put everything down</h2>
+        <p>No agenda to keep up with and nothing to prove. Just come, and simply be.</p>
+      </div>
+      <div class="expect">
+        <article class="ex"><div class="ico" aria-hidden="true">🌿</div><h3>Restful adventures</h3><p>Gentle, refreshing activities to help you slow down and breathe.</p></article>
+        <article class="ex"><div class="ico" aria-hidden="true">🍽️</div><h3>Good food</h3><p>Food shared together, with time to enjoy it.</p></article>
+        <article class="ex"><div class="ico" aria-hidden="true">💬</div><h3>Real chats</h3><p>Honest conversations about rest, pressure and looking after yourself.</p></article>
+        <article class="ex"><div class="ico" aria-hidden="true">☀️</div><h3>Space to be you</h3><p>Room to rest, reflect and simply be.</p></article>
+      </div>
+      <p class="verse">“For everything there is a season” <span>Ecclesiastes 3:1</span></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Your hosts</p>
+        <h2>Hosted by Josephine and Deborah</h2>
+      </div>
+      <div class="hosts">
+        <div class="host"><div class="av" aria-hidden="true">J</div><div><b>Josephine</b><span>Executive &amp; Leadership Coach</span></div></div>
+        <div class="host"><div class="av" aria-hidden="true">D</div><div><b>Deborah</b><span>Health &amp; Wellbeing Expert</span></div></div>
+      </div>
+      <span class="tag">Charge up, not burn out</span>
+    </div>
+  </section>
+
+  <section class="register" id="register">
+    <div class="wrap reg-grid">
+      <aside class="aside">
+        <h2>What happens next</h2>
+        <ol>
+          <li>Register your interest below. It takes a minute.</li>
+          <li>You'll get an email confirming we've received it.</li>
+          <li>We'll contact you with booking details to secure your place.</li>
+        </ol>
+        <p class="call">Prefer to talk? RSVP and enquiries:<br><a href="tel:+447950906390">07950 906 390</a> or <a href="tel:+447850017892">07850 017892</a></p>
+      </aside>
+
+      <div class="form-card">
+        <div id="formWrap">
+          <h2>Register your interest</h2>
+          <p class="intro">Saturday 10 April 2027 · Chatham, Kent. Fields marked * are required.</p>
+          <form id="interestForm" novalidate>
+            <fieldset>
+              <legend>I'd like to… *</legend>
+              <div class="opts">
+                <div class="opt"><input type="radio" id="r-attend" name="role" value="attend" required><label for="r-attend"><b>Come along</b><small>Save me a place</small></label></div>
+                <div class="opt"><input type="radio" id="r-group" name="role" value="group"><label for="r-group"><b>Bring friends</b><small>Come as a group</small></label></div>
+                <div class="opt"><input type="radio" id="r-updates" name="role" value="updates"><label for="r-updates"><b>Hear more first</b><small>Send me details</small></label></div>
+                <div class="opt"><input type="radio" id="r-partner" name="role" value="partner"><label for="r-partner"><b>Support or sponsor</b><small>Help make the day happen</small></label></div>
+              </div>
+            </fieldset>
+            <div class="group"><label for="fullName">Full name *</label><input class="control" id="fullName" name="full_name" autocomplete="name" maxlength="120" required></div>
+            <div class="row">
+              <div class="group"><label for="email">Email *</label><input class="control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+              <div class="group"><label for="phone">Mobile / WhatsApp *</label><input class="control" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+            </div>
+            <div class="row">
+              <div class="group"><label for="places">How many places? *</label>
+                <select class="control" id="places" name="places" required>
+                  <option value="1">Just me</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6+">6 or more</option>
+                </select>
+              </div>
+              <div class="group"><label for="town">Town</label><input class="control" id="town" name="town" autocomplete="address-level2" maxlength="80"></div>
+            </div>
+            <div class="group"><label for="message">Anything we should know? <span class="hint">(dietary or access needs, questions)</span></label><textarea class="control" id="message" name="message" maxlength="1500"></textarea></div>
+            <label class="check"><input type="checkbox" name="consent" required><span>I agree that Inspire Health &amp; Wellbeing can store these details and contact me about this event by email, phone or WhatsApp. *</span></label>
+            <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="visually-hidden">
+            <button class="submit" id="submitButton" type="submit">Register my interest →</button>
+            <p class="small-note">Registering interest doesn't book or charge for a place yet. We'll send booking details.</p>
+            <div class="status" id="formStatus" role="alert" aria-live="assertive"></div>
+          </form>
+        </div>
+        <div class="done" id="done" tabindex="-1">
+          <div class="tick" aria-hidden="true">✓</div>
+          <h2>Thank you, we've got you</h2>
+          <p>Your interest in Just Come &amp; Simply Be is registered. Look out for a confirmation email; we'll be in touch with booking details.</p>
+          <a class="btn btn-wa" id="shareWa" href="#" target="_blank" rel="noopener">Invite a friend on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Inspire Health &amp; Wellbeing · part of Inspire Vision</span>
+    <span><a href="/pages/inspire-health.html">Inspire Health &amp; Wellbeing</a> · <a href="/">inspirevision.org</a></span>
+  </div>
+</footer>
+
+<script src="/assets/supabase.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('interestForm');
+  var btn = document.getElementById('submitButton');
+  var statusBox = document.getElementById('formStatus');
+  var SOURCE = 'just-come-simply-be';
+  document.getElementById('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(
+    'Just Come & Simply Be: A Time to Rest. Sat 10 April 2027, Bridge Manor Hotel & Spa, Chatham. Register your interest: https://inspirevision.org/simply-be');
+
+  // Picking "Bring friends" moves the places count off "Just me".
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'role' && e.target.value === 'group' && form.places.value === '1') form.places.value = '2';
+  });
+
+  function showError(msg) { statusBox.className = 'status error'; statusBox.textContent = msg; }
+
+  var submitting = false;
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    statusBox.className = 'status'; statusBox.textContent = '';
+    if (submitting) return;
+    if (!form.querySelector('input[name="role"]:checked')) { showError('Please choose an option at the top of the form.'); form.querySelector('input[name="role"]').focus(); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (form.website.value.trim()) return; // honeypot
+
+    submitting = true; btn.disabled = true; btn.textContent = 'Submitting…';
+    var payload = {
+      full_name: form.full_name.value.trim(),
+      email: form.email.value.trim().toLowerCase(),
+      phone: form.phone.value.trim(),
+      role: form.querySelector('input[name="role"]:checked').value,
+      location: form.town.value.trim() || null,
+      interest_area: 'Places: ' + form.places.value,
+      message: form.message.value.trim() || null,
+      source: SOURCE
+    };
+    try {
+      var db = await getDB();
+      var res = await db.schema('vision').from('registrations').insert(payload);
+      if (res.error) throw res.error;
+      fetch('/.netlify/functions/notify-simply-be', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: payload.email })
+      }).catch(function (err) { console.warn('Notification email failed:', err); });
+      document.getElementById('formWrap').style.display = 'none';
+      var done = document.getElementById('done');
+      done.classList.add('show'); done.focus();
+    } catch (err) {
+      console.error(err);
+      showError('Sorry, we could not save your details just now. Please try again, or call 07950 906 390.');
+    } finally {
+      submitting = false; btn.disabled = false; btn.textContent = 'Register my interest →';
+    }
+  });
+})();
+</script>
+</body>
+</html>
