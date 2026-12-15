@@ -90,6 +90,12 @@ functions = "netlify/functions"
   to = "/pages/just-come-simply-be.html"
   status = 200
 
+# Private organiser view (opened with #key=… link; see organiser-simply-be.js).
+[[redirects]]
+  from = "/simply-be/organiser"
+  to = "/pages/simply-be-organiser.html"
+  status = 200
+
 [[redirects]]
   from = "/just-come-simply-be"
   to = "/pages/just-come-simply-be.html"
