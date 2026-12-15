@@ -59,8 +59,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* The whole panorama, never cropped: Big Ben on the left, the Independence
    Arch on the right. Capped near the image's own width so it isn't blown up
    past its resolution; the navy band fills the sides on wide screens. */
-.hero-band{background:var(--navy)}
-.hero-img{display:block;width:100%;max-width:1240px;height:auto;margin:0 auto;aspect-ratio:1194/424}
+.hero-band{position:relative;overflow:hidden;background:var(--navy)}
+.hero-band::before{content:"";position:absolute;inset:-40px;background:url('/assets/images/programmes/uk-ghana-bridge/hero-wide.jpg') center/cover;filter:blur(28px) brightness(.8);opacity:.9}
+.hero-img{position:relative;display:block;width:100%;max-width:1240px;height:auto;margin:0 auto;aspect-ratio:1194/424}
 .hero-card{position:relative;margin:28px auto 0;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:clamp(26px,4vw,48px);border-top:5px solid var(--gold)}
 .flag-strip{position:absolute;top:-5px;right:28px;display:flex;height:5px;width:90px}
 .flag-strip span{flex:1}
