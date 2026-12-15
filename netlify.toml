@@ -82,6 +82,19 @@ functions = "netlify/functions"
   status = 301
   force = true
 
+# UK–Ghana Scientific & Professional Bridging Programme register-interest
+# page. /ghana is the short link for WhatsApp announcements; served in place
+# (200) so link previews read the page's own Open Graph tags.
+[[redirects]]
+  from = "/ghana"
+  to = "/pages/uk-ghana-bridge.html"
+  status = 200
+
+[[redirects]]
+  from = "/uk-ghana-bridge"
+  to = "/pages/uk-ghana-bridge.html"
+  status = 200
+
 # Pink & Powerful (Brovelyn Childcare Services x Inspire Health & Wellbeing)
 # — canonical route serves the page file without changing the URL; the two
 # originally-requested URLs (raw "&" and percent-encoded "%26", plus the

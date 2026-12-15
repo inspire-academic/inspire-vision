@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<!-- UK–Ghana Scientific & Professional Bridging Programme — register-interest page.
+     Served at /ghana (short link for WhatsApp announcements) and /uk-ghana-bridge, see netlify.toml.
+     Saves to vision.registrations (source = 'uk-ghana-bridge') with the anon key, then calls
+     notify-uk-ghana-bridge, same client-insert-then-notify pattern as pink-powerful-registration.html.
+     Hero image is a crop of the "Inspire × Ghana" slide 1 artwork (the slide's text panel is left out). -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UK–Ghana Scientific &amp; Professional Bridging Programme | Register Your Interest | Inspire</title>
+<meta name="description" content="Register your interest in the Inspire UK–Ghana Scientific & Professional Bridging Programme: science, technical capability and mentorship for the next generation. Join as a mentee, a mentor, an expert or a partner.">
+<link rel="canonical" href="https://inspirevision.org/ghana">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Inspire Vision">
+<meta property="og:title" content="UK–Ghana Scientific & Professional Bridging Programme — Register your interest">
+<meta property="og:description" content="From knowledge to capability: a Ghana–UK bridge for science, technical capability, mentorship and the next generation. Be mentored, mentor, or partner with us.">
+<meta property="og:url" content="https://inspirevision.org/ghana">
+<meta property="og:image" content="https://inspirevision.org/assets/images/programmes/uk-ghana-bridge/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UK–Ghana Scientific & Professional Bridging Programme">
+<meta name="twitter:description" content="From knowledge to capability. Register your interest as a mentee, mentor, expert or partner.">
+<meta name="twitter:image" content="https://inspirevision.org/assets/images/programmes/uk-ghana-bridge/og.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A1628; --navy-mid:#0F2040; --navy-light:#162B52;
+  --gold:#C9971C; --gold-bright:#E0AA22; --gold-soft:#FBF3DF;
+  --ghana-green:#006B3F; --ghana-red:#CE1126;
+  --ink:#14213A; --muted:#5B6578; --line:#E3E0D8; --bg:#FAF8F3; --white:#fff;
+  --display:'Fraunces',Georgia,serif; --body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --shadow:0 24px 60px rgba(10,22,40,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{width:min(calc(100% - 32px),1140px);margin:0 auto}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,22,40,.96);backdrop-filter:blur(8px);color:#fff}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.06em;font-size:.86rem}
+.brand img{height:34px;width:auto}
+.top-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:800;font-size:.86rem;text-decoration:none;white-space:nowrap}
+.top-cta:hover{background:var(--gold-bright)}
+
+/* Hero */
+.hero-img{width:100%;aspect-ratio:1194/424;max-height:520px;object-fit:cover;object-position:center 30%;background:#9cc3e6}
+.hero-card{position:relative;margin:-70px auto 0;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:clamp(26px,4vw,48px);border-top:5px solid var(--gold)}
+.flag-strip{position:absolute;top:-5px;right:28px;display:flex;height:5px;width:90px}
+.flag-strip span{flex:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 12px;border-radius:999px;background:var(--gold-soft);color:#8a6410;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--ghana-green);box-shadow:0 0 0 4px rgba(0,107,63,.15)}
+h1{margin:0;font-family:var(--display);font-weight:700;color:var(--navy);font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.08;letter-spacing:-.01em}
+.lede{margin:16px 0 0;max-width:760px;font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--muted)}
+.lede strong{color:var(--navy)}
+.by{margin:14px 0 0;font-size:.85rem;color:var(--muted)}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:800;text-decoration:none;cursor:pointer;border:0}
+.btn-gold{background:var(--gold);color:var(--navy);box-shadow:0 12px 26px rgba(201,151,28,.3)}
+.btn-gold:hover{background:var(--gold-bright)}
+.btn-line{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-line:hover{background:var(--navy);color:#fff}
+
+/* Sections */
+section{padding:64px 0 0}
+.sec-head{max-width:720px;margin-bottom:26px}
+.sec-head .kicker{margin:0 0 8px;color:#8a6410;font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sec-head h2{margin:0;font-family:var(--display);color:var(--navy);font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15}
+.sec-head p{margin:10px 0 0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.card .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:var(--gold-bright);margin-bottom:14px}
+.card .ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0 0 6px;font-size:1.08rem;color:var(--navy)}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.role{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:18px 20px}
+.role b{display:block;color:var(--navy)}
+.role span{color:var(--muted);font-size:.92rem}
+.role .num{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:#8a6410;font-weight:800;font-size:.85rem}
+.themes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.themes span{padding:8px 14px;border-radius:999px;background:var(--navy);color:#fff;font-size:.85rem;font-weight:600}
+
+/* Form */
+.register{padding:64px 0 72px}
+.reg-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px;align-items:start}
+.reg-aside{background:var(--navy);color:#fff;border-radius:22px;padding:30px;position:sticky;top:84px}
+.reg-aside h2{margin:0 0 10px;font-family:var(--display);font-size:1.7rem;line-height:1.2}
+.reg-aside p{color:rgba(255,255,255,.78);margin:0 0 14px}
+.reg-aside ol{margin:0;padding-left:20px;color:rgba(255,255,255,.86)}
+.reg-aside li{margin-bottom:10px}
+.reg-aside .safe{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15);font-size:.86rem;color:rgba(255,255,255,.7)}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(22px,3.5vw,36px)}
+.form-card h2{margin:0;font-family:var(--display);color:var(--navy);font-size:1.8rem}
+.form-card .intro{margin:6px 0 22px;color:var(--muted)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:800;color:var(--navy);margin-bottom:10px;font-size:.95rem}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt label{display:block;height:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.92rem;line-height:1.35}
+.opt label b{display:block;color:var(--navy)}
+.opt label small{color:var(--muted)}
+.opt input:checked+label{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 3px rgba(201,151,28,.18)}
+.opt input:focus-visible+label{outline:3px solid var(--gold-bright);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.group{margin-bottom:14px}
+.group label{display:block;margin-bottom:5px;font-weight:700;font-size:.84rem;color:var(--navy)}
+.group .hint{font-weight:500;color:var(--muted)}
+.control{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea.control{min-height:110px;resize:vertical}
+.control:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,151,28,.15)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px;font-size:.88rem;color:var(--ink)}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--gold);flex-shrink:0}
+.minor-note{display:none;margin:-4px 0 14px;padding:10px 12px;border-radius:10px;background:#EEF4FB;color:#1A3A66;font-size:.86rem}
+.minor-note.show{display:block}
+.submit{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:6px}
+.submit:hover{background:var(--navy-light)}
+.submit:disabled{opacity:.65;cursor:wait}
+.status{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.9rem;font-weight:600}
+.status.error{display:block;color:#9f1e2c;background:#fff1f2;border:1px solid #f5c2c7}
+.done{display:none;text-align:center;padding:20px 6px}
+.done.show{display:block}
+.done:focus{outline:none}
+.done .tick{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--ghana-green);color:#fff;font-size:2rem}
+.done h2{margin:0 0 8px}
+.done p{color:var(--muted);max-width:460px;margin:0 auto 18px}
+.btn-wa{background:#25D366;color:#073b1d}
+.btn-wa:hover{background:#1fbe5a}
+
+footer{background:var(--navy);color:rgba(255,255,255,.72);padding:34px 0;font-size:.86rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer a{color:#fff}
+
+@media(max-width:900px){
+  .cards{grid-template-columns:1fr}
+  .roles{grid-template-columns:1fr}
+  .reg-grid{grid-template-columns:1fr}
+  .reg-aside{position:static;order:2}
+}
+@media(max-width:600px){
+  .hero-img{aspect-ratio:620/424}
+  .hero-card{margin-top:-36px;border-radius:20px}
+  .opts,.row{grid-template-columns:1fr}
+  .brand span{display:none}
+  .hero-btns .btn{width:100%}
+}
+</style>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50e9f3f9548a4ce3bb5af6208dd5899d"}'></script>
+</head>
+<body>
+<a class="visually-hidden" href="#register">Skip to the registration form</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/images/Inspire_vision_Logo1.png" alt="Inspire Vision" width="120" height="34"><span>INSPIRE × GHANA</span></a>
+    <a class="top-cta" href="#register">Register interest →</a>
+  </div>
+</header>
+
+<main>
+  <picture>
+    <source media="(max-width:600px)" srcset="/assets/images/programmes/uk-ghana-bridge/hero-mobile.jpg" width="620" height="424">
+    <img class="hero-img" src="/assets/images/programmes/uk-ghana-bridge/hero-wide.jpg" width="1194" height="424"
+       alt="Young Ghanaian scientists and professionals, with London's Big Ben on one side and Accra's Independence Arch on the other, joined by a bridge of light">
+  </picture>
+
+  <div class="wrap">
+    <div class="hero-card">
+      <div class="flag-strip" aria-hidden="true"><span style="background:var(--ghana-red)"></span><span style="background:var(--gold-bright)"></span><span style="background:var(--ghana-green)"></span></div>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Featured programme · Now registering interest</p>
+      <h1>UK–Ghana Scientific &amp; Professional Bridging Programme</h1>
+      <p class="lede"><strong>From knowledge to capability.</strong> A Ghana–UK bridge for science, technical capability, mentorship and the next generation, connecting young people in Ghana and the diaspora with the scientists and professionals who can help them grow.</p>
+      <p class="by">Inspire Academic · Inspire Centre for Education and Innovation CIC · Inspire Vision</p>
+      <div class="hero-btns">
+        <a class="btn btn-gold" href="#register">Register your interest →</a>
+        <a class="btn btn-line" href="#take-part">How you can take part</a>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Who it's for</p>
+        <h2>One bridge, many ways across</h2>
+        <p>Whether you are starting out or have years of experience to share, there is a place for you.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+          <h3>Students in Ghana</h3>
+          <p>SHS and university students who want to go further in science, technology and professional careers.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></div>
+          <h3>UK–Ghana diaspora youth</h3>
+          <p>Young people of Ghanaian heritage in the UK who want to build their skills and stay connected to home.</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg></div>
+          <h3>Graduates &amp; professionals</h3>
+          <p>Science graduates and early-career professionals taking the next step, and experienced experts ready to give back.</p>
+        </article>
+      </div>
+      <div class="themes" aria-label="Programme themes">
+        <span>Science &amp; STEM</span><span>Technical capability</span><span>Mentorship</span><span>Professional pathways</span><span>The next generation</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="take-part">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">How you can take part</p>
+        <h2>Tell us how you'd like to be involved</h2>
+        <p>Choose whatever fits you best on the form. You can tell us about more than one in your message.</p>
+      </div>
+      <div class="roles">
+        <div class="role"><span class="num">1</span><div><b>Be mentored</b><span>Get guidance, support and a clear next step from someone who has walked the path.</span></div></div>
+        <div class="role"><span class="num">2</span><div><b>Become a mentor</b><span>Share your journey and walk alongside a student or young professional.</span></div></div>
+        <div class="role"><span class="num">3</span><div><b>Share your expertise</b><span>Lead a talk, a workshop or a practical session in your field.</span></div></div>
+        <div class="role"><span class="num">4</span><div><b>Partner with us</b><span>Schools, universities, employers and organisations in Ghana or the UK.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="register" id="register">
+    <div class="wrap reg-grid">
+      <aside class="reg-aside">
+        <h2>What happens next</h2>
+        <ol>
+          <li>Register your interest. It takes about two minutes.</li>
+          <li>You'll get an email to confirm we've received it.</li>
+          <li>Our team will contact you with programme details, dates and next steps as they are confirmed.</li>
+        </ol>
+        <p class="safe">Your details are used only to contact you about this programme. Mentoring of young people follows Inspire's safeguarding approach, and under-18s take part with a parent or guardian's knowledge.</p>
+      </aside>
+
+      <div class="form-card">
+        <div id="formWrap">
+          <h2>Register your interest</h2>
+          <p class="intro">Fields marked * are required.</p>
+          <form id="interestForm" novalidate>
+            <fieldset>
+              <legend>I'd like to… *</legend>
+              <div class="opts">
+                <div class="opt"><input type="radio" id="r-mentee" name="role" value="mentee" required><label for="r-mentee"><b>Be mentored</b><small>Student or early-career</small></label></div>
+                <div class="opt"><input type="radio" id="r-mentor" name="role" value="mentor"><label for="r-mentor"><b>Be a mentor</b><small>Share my experience</small></label></div>
+                <div class="opt"><input type="radio" id="r-expert" name="role" value="expert"><label for="r-expert"><b>Share my expertise</b><small>Talks, workshops, sessions</small></label></div>
+                <div class="opt"><input type="radio" id="r-partner" name="role" value="partner"><label for="r-partner"><b>Partner with you</b><small>School, university, employer</small></label></div>
+                <div class="opt"><input type="radio" id="r-parent" name="role" value="parent"><label for="r-parent"><b>Register my child</b><small>Parent or guardian</small></label></div>
+                <div class="opt"><input type="radio" id="r-other" name="role" value="other"><label for="r-other"><b>Something else</b><small>Volunteer or support</small></label></div>
+              </div>
+            </fieldset>
+
+            <div class="group"><label for="fullName">Full name *</label><input class="control" id="fullName" name="full_name" autocomplete="name" maxlength="120" required></div>
+            <div class="row">
+              <div class="group"><label for="email">Email *</label><input class="control" id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+              <div class="group"><label for="phone">WhatsApp / phone <span class="hint">(with country code)</span></label><input class="control" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+233… or +44…"></div>
+            </div>
+            <div class="row">
+              <div class="group"><label for="country">Country you live in *</label>
+                <select class="control" id="country" name="country" required>
+                  <option value="">Select…</option>
+                  <option>Ghana</option>
+                  <option>United Kingdom</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="group"><label for="city">Town or city</label><input class="control" id="city" name="city" autocomplete="address-level2" maxlength="80"></div>
+            </div>
+            <div class="row">
+              <div class="group"><label for="stage">Where you are now *</label>
+                <select class="control" id="stage" name="stage" required>
+                  <option value="">Select…</option>
+                  <option>JHS / SHS student</option>
+                  <option>Secondary school / sixth form (UK)</option>
+                  <option>University student</option>
+                  <option>Recent graduate</option>
+                  <option>Early-career professional</option>
+                  <option>Experienced professional</option>
+                  <option>Teacher / lecturer</option>
+                  <option>Organisation / institution</option>
+                  <option>Parent / guardian</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="group"><label for="age">Age group *</label>
+                <select class="control" id="age" name="age" required>
+                  <option value="">Select…</option>
+                  <option>Under 16</option>
+                  <option>16–17</option>
+                  <option>18–24</option>
+                  <option>25–34</option>
+                  <option>35+</option>
+                  <option>Registering for an organisation</option>
+                </select>
+              </div>
+            </div>
+            <p class="minor-note" id="minorNote">As you're under 18, please let a parent or guardian know you're registering. We'll ask for their contact details before any mentoring begins.</p>
+            <div class="group"><label for="field">Subject or field <span class="hint">(e.g. biology, engineering, medicine, computing)</span></label>
+              <input class="control" id="field" name="field" maxlength="100" list="fields">
+              <datalist id="fields">
+                <option value="Biology"><option value="Chemistry"><option value="Physics"><option value="Mathematics"><option value="Computing / IT"><option value="Engineering"><option value="Medicine / health"><option value="Agriculture"><option value="Environmental science"><option value="Business / finance"><option value="Education">
+              </datalist>
+            </div>
+            <div class="group"><label for="message">What would you like to gain from, or give to, the programme?</label><textarea class="control" id="message" name="message" maxlength="1500"></textarea></div>
+
+            <label class="check"><input type="checkbox" name="consent" required><span>I agree that Inspire can store these details and contact me by email, phone or WhatsApp about this programme. *</span></label>
+            <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="visually-hidden">
+            <button class="submit" id="submitButton" type="submit">Register my interest →</button>
+            <div class="status" id="formStatus" role="alert" aria-live="assertive"></div>
+          </form>
+        </div>
+
+        <div class="done" id="done" tabindex="-1">
+          <div class="tick" aria-hidden="true">✓</div>
+          <h2>Thank you, you're on the list</h2>
+          <p>We've received your interest in the UK–Ghana Scientific &amp; Professional Bridging Programme. Look out for a confirmation email, and we'll be in touch with next steps.</p>
+          <a class="btn btn-wa" id="shareWa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Inspire Centre for Education and Innovation CIC · Inspire Academic · Inspire Vision</span>
+    <span><a href="/">inspirevision.org</a> · <a href="https://inspireacademic.org">inspireacademic.org</a></span>
+  </div>
+</footer>
+
+<script src="/assets/supabase.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('interestForm');
+  var btn = document.getElementById('submitButton');
+  var statusBox = document.getElementById('formStatus');
+  var minorNote = document.getElementById('minorNote');
+  var SOURCE = 'uk-ghana-bridge';
+  var SHARE_TEXT = 'Inspire UK–Ghana Scientific & Professional Bridging Programme: register your interest to be mentored, to mentor or to partner: https://inspirevision.org/ghana';
+
+  document.getElementById('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT);
+
+  form.age.addEventListener('change', function () {
+    minorNote.classList.toggle('show', form.age.value === 'Under 16' || form.age.value === '16–17');
+  });
+
+  // Picking "Register my child" sets the stage to Parent / guardian.
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'role' && e.target.value === 'parent' && !form.stage.value) form.stage.value = 'Parent / guardian';
+  });
+
+  function showError(msg) { statusBox.className = 'status error'; statusBox.textContent = msg; }
+
+  var submitting = false;
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    statusBox.className = 'status'; statusBox.textContent = '';
+    if (submitting) return;
+    if (!form.querySelector('input[name="role"]:checked')) { showError('Please choose how you would like to take part.'); form.querySelector('input[name="role"]').focus(); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (form.website.value.trim()) return; // honeypot
+
+    submitting = true; btn.disabled = true; btn.textContent = 'Submitting…';
+
+    var role = form.querySelector('input[name="role"]:checked').value;
+    var city = form.city.value.trim();
+    var details = ['Stage: ' + form.stage.value, 'Age: ' + form.age.value];
+    if (form.field.value.trim()) details.push('Field: ' + form.field.value.trim());
+
+    // vision.registrations columns only. created_at is a database default.
+    var payload = {
+      full_name: form.full_name.value.trim(),
+      email: form.email.value.trim().toLowerCase(),
+      phone: form.phone.value.trim() || null,
+      role: role,
+      location: city ? city + ', ' + form.country.value : form.country.value,
+      interest_area: details.join(' · '),
+      message: form.message.value.trim() || null,
+      source: SOURCE
+    };
+
+    try {
+      var db = await getDB();
+      var res = await db.schema('vision').from('registrations').insert(payload);
+      if (res.error) throw res.error;
+
+      // Best-effort: the organiser alert and confirmation email. The row is already saved.
+      fetch('/.netlify/functions/notify-uk-ghana-bridge', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: payload.email })
+      }).catch(function (err) { console.warn('Notification email failed:', err); });
+
+      document.getElementById('formWrap').style.display = 'none';
+      var done = document.getElementById('done');
+      done.classList.add('show');
+      done.focus();
+    } catch (err) {
+      console.error(err);
+      showError('Sorry, we could not save your details just now. Please try again in a moment, or email inspirecenter_cic@inspireacademic.org.');
+    } finally {
+      submitting = false; btn.disabled = false; btn.textContent = 'Register my interest →';
+    }
+  });
+})();
+</script>
+</body>
+</html>
