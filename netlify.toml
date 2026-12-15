@@ -82,6 +82,19 @@ functions = "netlify/functions"
   status = 301
   force = true
 
+# Inspire Health & Wellbeing: "Just Come & Simply Be" (Sat 10 April 2027)
+# register-interest page. Linked from pages/inspire-health.html only, not the
+# homepage. Served in place (200) so link previews read its own OG tags.
+[[redirects]]
+  from = "/simply-be"
+  to = "/pages/just-come-simply-be.html"
+  status = 200
+
+[[redirects]]
+  from = "/just-come-simply-be"
+  to = "/pages/just-come-simply-be.html"
+  status = 200
+
 # UK–Ghana Scientific & Professional Bridging Programme register-interest
 # page. /ghana is the short link for WhatsApp announcements; served in place
 # (200) so link previews read the page's own Open Graph tags.
