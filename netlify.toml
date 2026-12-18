@@ -101,14 +101,33 @@ functions = "netlify/functions"
   to = "/pages/just-come-simply-be.html"
   status = 200
 
+# The full Apostles' Creed PDFs were taken down on 2026-12-18 when the books went to
+# Amazon (the page now offers sample lessons). Old links and members' saved bookmarks
+# land on the books page instead of a 404.
+[[redirects]]
+  from = "/assets/documents/faith/apostles-creed-study-guide-youth-edition.pdf"
+  to = "/faith/apostles-creed.html#books"
+  status = 301
+
+[[redirects]]
+  from = "/assets/documents/faith/apostles-creed-study-guide-community-fellowship-edition.pdf"
+  to = "/faith/apostles-creed.html#books"
+  status = 301
+
+[[redirects]]
+  from = "/assets/documents/faith/apostles-creed-workbook.pdf"
+  to = "/faith/apostles-creed.html#books"
+  status = 301
+
 # Short link printed in the Apostles' Creed books (youth, adult, workbook:
-# back covers and inside). Points at the Inspire Faith home for now. 302,
+# back covers and inside). Points at the Creed books page (samples),
+# repointed there from /faith/ on 2026-12-18. 302,
 # not 301, on purpose: the printed address can never change, so browsers
 # must not cache the destination; it can be repointed later (e.g. to a
 # dedicated Creed resources page) without reprinting.
 [[redirects]]
   from = "/creed"
-  to = "/faith/"
+  to = "/faith/apostles-creed.html"
   status = 302
   force = true
 
