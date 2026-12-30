@@ -14,3 +14,4 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.79rem}.foo
 .heading h1.long{font-size:clamp(2.5rem,4.2vw,3.9rem);line-height:1.08}
 .reflection .discuss{margin:0 0 1.28rem;padding-left:1.3em}
 .reflection .discuss li{margin-bottom:.4rem}
+.episode-question{display:block;margin-top:3px;font:400 .86rem/1.45 var(--sans);color:var(--muted)}
