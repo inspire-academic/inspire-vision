@@ -1,8 +1,8 @@
 'use strict';
 // Always share the public address, even from a preview copy of the page.
 const shareUrl = document.querySelector('link[rel="canonical"]').href;
-const shareTitle = "From Routine to Revelation | Inspire Vision";
-const shareText = "From the faith we inherited to the faith we embrace. A New Year's Eve reflection by Pastor Eric Appiah.";
+const shareTitle = document.title;
+const shareText = document.querySelector('meta[property="og:description"]').content;
 const status = document.getElementById('share-status');
 const copyButtons = document.querySelectorAll('[data-copy]');
 function report(msg) { status.textContent = msg; }
