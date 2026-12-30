@@ -143,6 +143,7 @@ button,input{font:inherit}
    feature row and Featured Pathways. The module itself has its own bright skin under
    /faith/children-service/; this band is the only place it appears in Faith's own styling. */
 .reflection-door{margin-top:16px}
+.reflection-more{display:inline-block;margin:10px 0 0 14px;font-size:13px;color:var(--teal)}
 .reflection-card{display:grid;grid-template-columns:minmax(0,300px) 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 2px 9px rgba(16,45,56,.05)}
 .reflection-card img{display:block;width:100%;height:100%;min-height:180px;object-fit:cover}
 .reflection-copy{padding:24px 28px;align-self:center}
