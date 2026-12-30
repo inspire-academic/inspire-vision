@@ -142,6 +142,17 @@ button,input{font:inherit}
 /* Bible Explorers door (Children's Service). Lives on the Faith landing page, between the
    feature row and Featured Pathways. The module itself has its own bright skin under
    /faith/children-service/; this band is the only place it appears in Faith's own styling. */
+.reflection-door{margin-top:16px}
+.reflection-card{display:grid;grid-template-columns:minmax(0,300px) 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 2px 9px rgba(16,45,56,.05)}
+.reflection-card img{display:block;width:100%;height:100%;min-height:180px;object-fit:cover}
+.reflection-copy{padding:24px 28px;align-self:center}
+.reflection-copy h2{font:400 30px/1.05 var(--serif);margin:6px 0 8px;color:var(--ink)}
+.reflection-copy p:not(.explorers-kicker){margin:0 0 16px;font-size:14px;line-height:1.45;color:#3c4f56}
+@media(max-width:620px){
+  .reflection-card{grid-template-columns:1fr}
+  .reflection-card img{height:190px}
+  .reflection-copy{padding:20px 18px}
+}
 .explorers-door{margin-top:16px}
 .explorers-card{
   display:flex;align-items:center;gap:22px;padding:22px 26px;border-radius:8px;

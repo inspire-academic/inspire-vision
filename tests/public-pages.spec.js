@@ -115,3 +115,18 @@ test.describe('Mentorship auth pages', () => {
     tracker.assertNoErrors();
   });
 });
+
+test.describe('Faith reflections', () => {
+  test('the Faith home page and Resources both lead to the article, no console errors', async ({ page }) => {
+    const tracker = await trackConsoleErrors(page);
+    for (const from of ['/faith/index.html', '/faith/resources.html']) {
+      await page.goto(from);
+      await page.locator('a[href="/faith/reflections/from-routine-to-revelation.html"]').click();
+      await expect(page.locator('h1')).toContainText('From Routine');
+      await expect(page.locator('#reflection')).toContainText('the faith we personally embraced');
+      // Shares must carry the public address, not the preview or test one.
+      await expect(page.locator('[data-whatsapp]').first()).toHaveAttribute('href', /inspirevision\.org%2Ffaith%2Freflections%2Ffrom-routine-to-revelation$/);
+    }
+    tracker.assertNoErrors();
+  });
+});
