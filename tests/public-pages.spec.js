@@ -129,4 +129,15 @@ test.describe('Faith reflections', () => {
     }
     tracker.assertNoErrors();
   });
+
+  for (const [slug, text] of [['a-faith-that-survives', 'Then came Wednesday.'], ['from-revelation-to-transformation', 'Something shifted.']]) {
+    test(`Resources leads to ${slug}, which shares its own link`, async ({ page }) => {
+      const tracker = await trackConsoleErrors(page);
+      await page.goto('/faith/resources.html');
+      await page.locator(`a[href="/faith/reflections/${slug}.html"]`).click();
+      await expect(page.locator('#reflection')).toContainText(text);
+      await expect(page.locator('[data-whatsapp]').first()).toHaveAttribute('href', new RegExp(slug + '$'));
+      tracker.assertNoErrors();
+    });
+  }
 });

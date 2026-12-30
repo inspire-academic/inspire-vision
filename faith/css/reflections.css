@@ -10,3 +10,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.79rem}.foo
 @media(max-width:360px){.mast-inner nav a:first-child{display:none}.date{padding-left:0;border-left:0}.byline{gap:8px 15px}}
 @media print{body{background:white;color:black}.masthead,.share-rail,.hero,.share-bottom,.series,footer{display:none}.intro{display:block;padding:0 0 18px}.heading h1{font-size:36pt}.reading-layout{display:block;padding:20px 0}.reflection{font-size:12pt;line-height:1.6;max-width:none}.thought,.scripture,.cadence{break-inside:avoid}main{padding:0}.byline{font-size:10pt}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.heading h1.long{font-size:clamp(2.5rem,4.2vw,3.9rem);line-height:1.08}
+.reflection .discuss{margin:0 0 1.28rem;padding-left:1.3em}
+.reflection .discuss li{margin-bottom:.4rem}
